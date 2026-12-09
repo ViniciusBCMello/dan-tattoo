@@ -7,26 +7,23 @@
   const prev = document.getElementById('previews');
   const texto = document.getElementById('drop-texto');
   const publicar = document.getElementById('btn-publicar');
-  const LIMITE = 40 * 1024 * 1024, LIMITE_ARQ = 10 * 1024 * 1024;
+  const LIMITE_ARQ = 25 * 1024 * 1024;   // arquivo original; o navegador reduz antes de enviar
 
   function mostrar() {
     prev.innerHTML = '';
     const arqs = Array.from(input.files);
-    let total = 0, grandes = 0;
+    let grandes = 0;
     arqs.forEach(f => {
-      total += f.size;
       if (f.size > LIMITE_ARQ) grandes++;
       const img = document.createElement('img');
       img.src = URL.createObjectURL(f);
       img.alt = f.name;
       prev.appendChild(img);
     });
-    const mb = (total / 1024 / 1024).toFixed(1);
     if (!arqs.length) texto.textContent = 'toque para escolher fotos, ou arraste aqui';
-    else if (grandes) texto.textContent = `${grandes} foto(s) passam de 10 MB — escolha outras`;
-    else if (total > LIMITE) texto.textContent = `${arqs.length} foto(s) · ${mb} MB — passa de 40 MB, envie em partes`;
-    else texto.textContent = `${arqs.length} foto(s) selecionada(s) · ${mb} MB`;
-    publicar.disabled = !arqs.length || grandes > 0 || total > LIMITE;
+    else if (grandes) texto.textContent = `${grandes} foto(s) passam de 25 MB — escolha outras`;
+    else texto.textContent = `${arqs.length} foto(s) selecionada(s)`;
+    publicar.disabled = !arqs.length || grandes > 0;
   }
 
   if (input) {
@@ -39,8 +36,33 @@
     }));
     zona.addEventListener('drop', e => { input.files = e.dataTransfer.files; mostrar(); });
 
-    document.getElementById('form-upload').addEventListener('submit', () => {
-      publicar.disabled = true; publicar.textContent = 'publicando…';
+    // envia uma foto por vez, já reduzida no navegador (rápido no 4G e dentro do limite da hospedagem)
+    const form = document.getElementById('form-upload');
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (!form.reportValidity()) return;
+      const arqs = Array.from(input.files);
+      publicar.disabled = true;
+      let enviadas = 0;
+      const falhas = [];
+      // da última para a primeira: cada foto nova entra no topo, então a ordem escolhida se mantém
+      for (let i = arqs.length - 1, n = 1; i >= 0; i--, n++) {
+        publicar.textContent = `publicando ${n} de ${arqs.length}…`;
+        const dados = new FormData(form);
+        dados.delete('fotos');
+        const menor = await window.reduzirImagem(arqs[i], 2000);
+        dados.append('fotos', menor, menor.name);
+        try {
+          const r = await fetch(form.action, { method: 'POST', body: dados, headers: { 'X-Requested-With': 'fetch' } });
+          const j = await r.json().catch(() => ({ falhas: [`${arqs[i].name}: erro ${r.status}`] }));
+          enviadas += j.enviadas || 0;
+          falhas.push(...(j.falhas || []));
+        } catch {
+          falhas.push(`${arqs[i].name}: sem conexão`);
+        }
+      }
+      if (falhas.length) alert('não foi possível publicar:\n' + falhas.join('\n'));
+      location.href = location.pathname + (enviadas ? `?publicadas=${enviadas}` : '');
     });
   }
 

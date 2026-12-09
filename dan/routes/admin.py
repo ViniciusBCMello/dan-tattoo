@@ -3,7 +3,7 @@ from datetime import timedelta
 from urllib.parse import quote
 
 from flask import (Blueprint, abort, current_app, flash, jsonify, redirect,
-                   render_template, request, send_from_directory, session, url_for)
+                   render_template, request, session, url_for)
 from flask_login import current_user, login_required, login_user, logout_user
 from sqlalchemy import func
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -11,7 +11,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from ..extensions import db
 from ..models import Admin, FaqPergunta, FaqSecao, Orcamento, Resposta, Tattoo, inicio_do_dia_utc
 from ..security import checar_csrf, destino_seguro, ip_cliente, limitador
-from ..services import conteudo, imagens
+from ..services import armazenamento, conteudo, imagens
 from ..services import email as correio
 from ..services import orcamentos as orc
 
@@ -236,7 +236,10 @@ def referencia(caminho):
     pasta, _, nome = caminho.rpartition('/')
     if pasta != 'orcamentos' or not imagens.NOME_GERADO.match(nome):
         abort(404)
-    resp = send_from_directory(current_app.config['UPLOAD_DIR'], caminho)
+    dados = armazenamento.ler(caminho)
+    if dados is None:
+        abort(404)
+    resp = current_app.response_class(dados, mimetype='image/jpeg')
     resp.headers['Cache-Control'] = 'private, max-age=3600'
     return resp
 
@@ -260,11 +263,12 @@ def galeria_enviar():
     categoria = (request.form.get('categoria') or '').strip()
     destaque = bool(request.form.get('destaque'))
     arquivos = [f for f in request.files.getlist('fotos') if f and f.filename]
-    if not categoria:
-        flash('escolha a categoria das fotos')
-        return redirect(url_for('admin.galeria'))
-    if not arquivos:
-        flash('selecione ao menos uma foto')
+    erro = ('escolha a categoria das fotos' if not categoria
+            else 'selecione ao menos uma foto' if not arquivos else None)
+    if erro:
+        if request.headers.get('X-Requested-With') == 'fetch':
+            return jsonify(ok=False, enviadas=0, falhas=[erro]), 400
+        flash(erro)
         return redirect(url_for('admin.galeria'))
 
     # novas fotos entram no topo da galeria
@@ -285,6 +289,8 @@ def galeria_enviar():
         enviadas += 1
     db.session.commit()
 
+    if request.headers.get('X-Requested-With') == 'fetch':
+        return jsonify(ok=not falhas, enviadas=enviadas, falhas=falhas)
     if enviadas:
         flash(f'{enviadas} foto(s) publicada(s) na galeria')
     for f in falhas:

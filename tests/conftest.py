@@ -7,7 +7,6 @@ from PIL import Image
 from dan import create_app
 from dan.extensions import db
 from dan.models import Admin
-from dan.security import limitador
 
 SENHA = 'senha-de-teste-123'
 
@@ -21,7 +20,6 @@ def app(tmp_path):
         a.set_password(SENHA)
         db.session.add(a)
         db.session.commit()
-        limitador._eventos.clear()
         yield app
         db.session.remove()
         db.drop_all()

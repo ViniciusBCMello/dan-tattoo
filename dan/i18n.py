@@ -115,6 +115,8 @@ EN = {
     'a imagem é muito grande (máx. 10 MB)': 'the image is too large (max. 10 MB)',
     'a imagem tem resolução grande demais': 'the image resolution is too high',
     'não foi possível ler a imagem enviada': "couldn't read the uploaded image",
+    'não foi possível guardar a imagem agora. tente de novo em instantes.':
+        "couldn't store the image right now. please try again in a moment.",
     'muitos pedidos em pouco tempo. tente de novo em alguns minutos.':
         'too many requests in a short time. please try again in a few minutes.',
 

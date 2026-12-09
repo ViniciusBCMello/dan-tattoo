@@ -17,7 +17,8 @@ def create_app(ambiente=None, **sobrescrever):
     app = Flask(__name__, instance_path=config.INSTANCE)
     app.config.from_object(cfg)
     app.config.update(sobrescrever)
-    os.makedirs(app.config['UPLOAD_DIR'], exist_ok=True)
+    if app.config['ARMAZENAMENTO'] == 'local':
+        os.makedirs(app.config['UPLOAD_DIR'], exist_ok=True)
 
     _configurar_log(app)
 
@@ -31,12 +32,13 @@ def create_app(ambiente=None, **sobrescrever):
     def carregar_usuario(user_id):
         return db.session.get(Admin, int(user_id))
 
-    from .routes import admin, erros, orcamento, publico
+    from .routes import admin, erros, orcamento, publico, tarefas
     from .services import conteudo
 
     app.register_blueprint(publico.bp)
     app.register_blueprint(orcamento.bp)
     app.register_blueprint(admin.bp)
+    app.register_blueprint(tarefas.bp)
     erros.init_app(app)
     cli.init_app(app)
 

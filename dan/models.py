@@ -150,6 +150,15 @@ class Agenda(db.Model):
         return f'<Agenda {self.data} {self.horario} [{self.status}]>'
 
 
+# ── Limite de tentativas (login, pedidos) ────────────────────
+class Tentativa(db.Model):
+    __tablename__ = 'tentativas'
+
+    id     = db.Column(db.Integer, primary_key=True)
+    chave  = db.Column(db.String(120), nullable=False, index=True)   # ex.: "login:203.0.113.9"
+    quando = db.Column(db.DateTime, nullable=False, index=True)
+
+
 # ── Configurações do site ────────────────────────────────────
 class SiteConfig(db.Model):
     __tablename__ = 'site_config'

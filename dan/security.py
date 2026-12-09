@@ -1,8 +1,7 @@
 """Segurança transversal: CSRF, cabeçalhos HTTP (CSP etc.), limites anti-abuso e proxy."""
 import hmac
 import secrets
-import threading
-import time
+from datetime import timedelta
 from urllib.parse import urlsplit
 
 from flask import abort, current_app, g, request, session
@@ -44,13 +43,17 @@ def csp_nonce():
 
 
 def aplicar_cabecalhos(resp):
+    cfg = current_app.config
+    imagens = "img-src 'self' data: blob:"
+    if cfg.get('ARMAZENAMENTO') == 'supabase' and cfg.get('SUPABASE_URL'):
+        imagens += ' ' + cfg['SUPABASE_URL']          # fotos servidas pela CDN do Supabase
     politica = '; '.join([
         "default-src 'self'",
         f"script-src 'self' 'nonce-{csp_nonce()}'",
         # estilos inline são usados no layout; scripts inline NÃO (só com nonce)
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
         "font-src 'self' https://fonts.gstatic.com",
-        "img-src 'self' data: blob:",
+        imagens,
         "connect-src 'self'",
         "object-src 'none'",
         "base-uri 'self'",
@@ -70,44 +73,47 @@ def aplicar_cabecalhos(resp):
     if request.blueprint == 'admin':
         h['Cache-Control'] = 'no-store'
         h.setdefault('X-Robots-Tag', 'noindex, nofollow')
+    elif request.endpoint == 'static' and not current_app.debug and resp.status_code == 200:
+        # CSS/JS/imagens fixas: a CDN guarda por 7 dias (a Vercel limpa a cada deploy)
+        h['Cache-Control'] = 'public, max-age=3600, s-maxage=604800'
     return resp
 
 
-# ── limite de tentativas (memória do processo) ───────────────
+# ── limite de tentativas (guardado no banco) ─────────────────
 class Limitador:
-    """Janela deslizante simples por chave (ex.: IP).
+    """Janela deslizante por chave (ex.: "login:<ip>").
 
-    Fica na memória de cada processo: com N workers do gunicorn o limite efetivo
-    é até N× maior. Suficiente para um site pequeno; para mais, troque por Redis.
+    Fica no banco, e não na memória, porque na Vercel cada requisição pode cair numa
+    instância diferente — um contador em memória nunca chegaria ao limite.
     """
 
-    def __init__(self):
-        self._eventos = {}
-        self._trava = threading.Lock()
-
-    def _limpar(self, chave, janela, agora):
-        lista = [t for t in self._eventos.get(chave, []) if agora - t < janela]
-        if lista:
-            self._eventos[chave] = lista
-        else:
-            self._eventos.pop(chave, None)
-        return lista
+    GUARDAR_POR = timedelta(days=1)
 
     def excedido(self, chave, maximo, janela):
-        with self._trava:
-            return len(self._limpar(chave, janela, time.monotonic())) >= maximo
+        from .models import Tentativa, agora_utc
+        desde = agora_utc() - timedelta(seconds=janela)
+        return Tentativa.query.filter(Tentativa.chave == chave[:120],
+                                      Tentativa.quando >= desde).count() >= maximo
 
-    def registrar(self, chave, janela):
-        with self._trava:
-            agora = time.monotonic()
-            self._limpar(chave, janela, agora)
-            self._eventos.setdefault(chave, []).append(agora)
-            if len(self._eventos) > 10_000:          # evita crescer sem limite
-                self._eventos.clear()
+    def registrar(self, chave, janela=None):
+        from .extensions import db
+        from .models import Tentativa, agora_utc
+        db.session.add(Tentativa(chave=chave[:120], quando=agora_utc()))
+        db.session.commit()
 
     def zerar(self, chave):
-        with self._trava:
-            self._eventos.pop(chave, None)
+        from .extensions import db
+        from .models import Tentativa
+        Tentativa.query.filter_by(chave=chave[:120]).delete()
+        db.session.commit()
+
+    def limpar_antigas(self):
+        """Apaga registros com mais de 1 dia (chamado pela tarefa diária). Retorna quantos."""
+        from .extensions import db
+        from .models import Tentativa, agora_utc
+        n = Tentativa.query.filter(Tentativa.quando < agora_utc() - self.GUARDAR_POR).delete()
+        db.session.commit()
+        return n
 
 
 limitador = Limitador()

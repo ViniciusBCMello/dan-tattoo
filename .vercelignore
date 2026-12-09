@@ -1,0 +1,12 @@
+# não vai para a Vercel
+.venv/
+venv/
+instance/
+_backup/
+tests/
+__pycache__/
+*.pyc
+*.pdf
+*.db
+dan_tattoo_roadmap.html
+.claude/

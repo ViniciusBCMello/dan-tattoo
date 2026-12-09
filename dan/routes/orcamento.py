@@ -1,6 +1,4 @@
 """Formulário público de orçamento (fase 3) e base da agenda (fase 3.4)."""
-import os
-
 from flask import (Blueprint, abort, current_app, jsonify, redirect,
                    render_template, request, url_for)
 
@@ -8,7 +6,7 @@ from ..extensions import db
 from ..i18n import _, idioma_atual
 from ..models import Orcamento
 from ..security import ip_cliente, limitador
-from ..services import conteudo, imagens
+from ..services import armazenamento, conteudo, imagens
 from ..services import email as correio
 from ..services import orcamentos as orc
 
@@ -87,14 +85,8 @@ def _avisar_estudio(pedido):
     base = current_app.config['SITE_URL']
     caminho = url_for('admin.orcamento_ver', id=pedido.id)
     link = base + caminho if base else url_for('admin.orcamento_ver', id=pedido.id, _external=True)
-    ref = None
-    if pedido.referencia:
-        try:
-            with open(os.path.join(current_app.config['UPLOAD_DIR'], pedido.referencia), 'rb') as f:
-                ref = f.read()
-        except OSError:
-            pass
     try:
+        ref = armazenamento.ler(pedido.referencia) if pedido.referencia else None
         correio.notificar_novo_pedido(pedido, link, ref)
     except Exception:                                   # noqa: BLE001 — o pedido já está salvo
         current_app.logger.exception('falha ao preparar o aviso do pedido #%s', pedido.id)

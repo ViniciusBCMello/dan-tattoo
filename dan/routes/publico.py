@@ -1,9 +1,10 @@
 """Páginas públicas: início, galeria, inspirações e arquivos de mídia."""
-from flask import Blueprint, abort, current_app, render_template, request, send_from_directory, url_for
+from flask import Blueprint, abort, current_app, redirect, render_template, request, send_from_directory, url_for
 
 from ..extensions import db
 from ..i18n import idioma_atual
 from ..models import FaqPergunta, FaqSecao, Tattoo
+from ..services import armazenamento
 from ..services import inspiracoes as insp
 
 bp = Blueprint('publico', __name__)
@@ -19,6 +20,8 @@ def midia(caminho):
         return ''
     if caminho.startswith('img/'):
         return url_for('static', filename=caminho)
+    if armazenamento.backend() == 'supabase':
+        return armazenamento.url_publica(caminho)          # servido direto pela CDN do Supabase
     return url_for('publico.media', caminho=caminho)
 
 
@@ -70,6 +73,8 @@ def media(caminho):
     pasta = caminho.split('/', 1)[0]
     if pasta not in PASTAS_PUBLICAS or caminho.count('/') != 1:
         abort(404)
+    if armazenamento.backend() == 'supabase':
+        return redirect(armazenamento.url_publica(caminho), 301)
     # send_from_directory bloqueia "../" e caminhos absolutos
     resp = send_from_directory(current_app.config['UPLOAD_DIR'], caminho, max_age=7 * 24 * 3600)
     return resp
@@ -77,5 +82,5 @@ def media(caminho):
 
 @bp.route('/robots.txt')
 def robots():
-    corpo = 'User-agent: *\nDisallow: /admin\nDisallow: /media/site/\n'
+    corpo = 'User-agent: *\nDisallow: /admin\nDisallow: /cron\nDisallow: /media/site/\n'
     return corpo, 200, {'Content-Type': 'text/plain; charset=utf-8'}

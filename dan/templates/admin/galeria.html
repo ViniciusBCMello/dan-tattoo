@@ -3,6 +3,7 @@
 {% block content %}
 <p class="label">portfólio</p>
 <h1 class="adm-titulo">galeria</h1>
+{% if request.args.publicadas %}<div class="flash">{{ request.args.publicadas | int }} foto(s) publicada(s) na galeria</div>{% endif %}
 
 <section class="card">
   <h2>adicionar fotos</h2>
@@ -12,7 +13,7 @@
     <label class="dropzone" id="dropzone">
       <input type="file" name="fotos" id="fotos" accept="image/jpeg,image/png,image/webp" multiple>
       <span id="drop-texto">toque para escolher fotos, ou arraste aqui</span>
-      <span class="ajuda">JPG, PNG ou WEBP · várias de uma vez · até 10 MB cada, 40 MB por envio</span>
+      <span class="ajuda">JPG, PNG ou WEBP · várias de uma vez · as fotos são reduzidas antes de enviar</span>
       <div class="previews" id="previews"></div>
     </label>
 

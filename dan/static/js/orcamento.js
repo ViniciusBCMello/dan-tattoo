@@ -15,7 +15,7 @@
   const refNome  = document.getElementById('ref-nome');
   const remover  = document.getElementById('ref-remover');
 
-  const MAX_BYTES = 10 * 1024 * 1024;
+  const MAX_BYTES = 25 * 1024 * 1024;     // arquivo original; o navegador reduz antes de enviar
   // mensagens no idioma da página (vêm do template, em data-msgs)
   const M = JSON.parse(form.dataset.msgs || '{}');
   const TIPOS = ['image/jpeg', 'image/png', 'image/webp'];
@@ -108,9 +108,15 @@
     enviar.textContent = M.enviando;
 
     try {
+      const dados = new FormData(form);
+      const ref = inputImg.files[0];
+      if (ref) {
+        const menor = await window.reduzirImagem(ref, 1600);
+        dados.set('referencia', menor, menor.name);
+      }
       const resp = await fetch(form.action || window.location.pathname, {
         method: 'POST',
-        body: new FormData(form),
+        body: dados,
         headers: { 'X-Requested-With': 'fetch' },
       });
       const json = await resp.json().catch(() => ({}));

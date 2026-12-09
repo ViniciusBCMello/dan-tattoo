@@ -1,4 +1,5 @@
 """Upload e tratamento de imagens com Pillow."""
+import io
 import os
 import re
 import uuid
@@ -7,6 +8,7 @@ from flask import current_app
 from PIL import Image, ImageOps, UnidentifiedImageError
 
 from ..i18n import _
+from . import armazenamento
 
 QUALIDADE_JPEG = 85
 NOME_GERADO = re.compile(r'^[0-9a-f]{32}\.jpg$')   # nomes criados por salvar_imagem
@@ -14,13 +16,6 @@ NOME_GERADO = re.compile(r'^[0-9a-f]{32}\.jpg$')   # nomes criados por salvar_im
 
 class ImagemInvalida(ValueError):
     pass
-
-
-def pasta(subpasta):
-    """Pasta de uploads (dentro de UPLOAD_DIR), criada se não existir."""
-    caminho = os.path.join(current_app.config['UPLOAD_DIR'], subpasta)
-    os.makedirs(caminho, exist_ok=True)
-    return caminho
 
 
 def salvar_imagem(arquivo, subpasta, max_lado):
@@ -71,9 +66,15 @@ def salvar_imagem(arquivo, subpasta, max_lado):
 
     img.thumbnail((max_lado, max_lado), Image.Resampling.LANCZOS)
 
-    nome = f'{uuid.uuid4().hex}.jpg'
-    img.save(os.path.join(pasta(subpasta), nome), 'JPEG', quality=QUALIDADE_JPEG, optimize=True)
-    return f'{subpasta}/{nome}'
+    saida = io.BytesIO()
+    img.save(saida, 'JPEG', quality=QUALIDADE_JPEG, optimize=True)
+    caminho = f'{subpasta}/{uuid.uuid4().hex}.jpg'
+    try:
+        armazenamento.salvar(caminho, saida.getvalue(), 'image/jpeg')
+    except armazenamento.ErroArmazenamento as e:
+        current_app.logger.error('imagem não salva: %s', e)
+        raise ImagemInvalida(_('não foi possível guardar a imagem agora. tente de novo em instantes.'))
+    return caminho
 
 
 def apagar(caminho_relativo):
@@ -81,11 +82,6 @@ def apagar(caminho_relativo):
     if not caminho_relativo:
         return
     subpasta, _, nome = caminho_relativo.replace('\\', '/').rpartition('/')
-    if not NOME_GERADO.match(nome) or subpasta not in ('gallery', 'site', 'orcamentos'):
+    if not NOME_GERADO.match(nome) or subpasta not in armazenamento.PASTAS:
         return
-    try:
-        os.remove(os.path.join(current_app.config['UPLOAD_DIR'], subpasta, nome))
-    except FileNotFoundError:
-        pass
-    except OSError as e:                  # ex.: arquivo aberto no Windows — não derruba a ação
-        current_app.logger.warning('não foi possível apagar %s: %s', caminho_relativo, e)
+    armazenamento.apagar(f'{subpasta}/{nome}')
