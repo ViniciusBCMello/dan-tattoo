@@ -208,3 +208,78 @@ def test_arquivos_estaticos_com_cache_de_cdn(client):
     r = client.get('/static/css/base.css')
     assert 's-maxage' in r.headers['Cache-Control']
     r.close()
+
+
+# ── rewrite da Vercel: o caminho original chega ao Flask ─────
+@pytest.mark.parametrize('original, esperado', [
+    ('/', 'solicitar orçamento'),
+    ('/galeria', 'trabalhos'),
+    ('/robots.txt', 'Disallow: /admin'),
+])
+def test_caminho_original_do_rewrite(app, original, esperado):
+    from urllib.parse import quote
+    from dan.vercel import CaminhoOriginal
+    app.wsgi_app = CaminhoOriginal(app.wsgi_app)
+    r = app.test_client().get(f'/api/index?__caminho={quote(original)}')
+    assert r.status_code == 200 and esperado in r.get_data(as_text=True)
+
+
+def test_rewrite_preserva_query_string(app):
+    from dan.vercel import CaminhoOriginal
+    app.wsgi_app = CaminhoOriginal(app.wsgi_app)
+    h = app.test_client().get('/api/index?regiao=M%C3%A3o&__caminho=%2Forcamento').get_data(as_text=True)
+    assert 'value="Mão" selected' in h
+
+
+# ── segurança do rewrite (__caminho) ─────────────────────────
+@pytest.fixture
+def via_vercel(app):
+    """Cliente que passa pelo mesmo middleware usado na Vercel."""
+    from dan.vercel import CaminhoOriginal
+    app.wsgi_app = CaminhoOriginal(app.wsgi_app)
+    return app.test_client()
+
+
+@pytest.mark.parametrize('rota', ['/admin/', '/admin/orcamentos', '/admin/referencia/orcamentos/' + 'a' * 32 + '.jpg'])
+def test_rewrite_nao_contorna_login(via_vercel, rota):
+    # mesmo pedindo o admin pelo parâmetro (ou repetindo o parâmetro), o login continua exigido
+    for url in (f'/api/index?__caminho={rota}', f'/galeria?__caminho={rota}&__caminho={rota}'):
+        r = via_vercel.get(url)
+        assert r.status_code == 302 and '/admin/login' in r.location
+
+
+def test_rewrite_nao_contorna_csrf(via_vercel):
+    r = via_vercel.post('/api/index?__caminho=/admin/login', data={'usuario': 'admin', 'senha': SENHA})
+    assert r.status_code == 400
+
+
+@pytest.mark.parametrize('ruim', ['/static/../../.env', '/static/%2e%2e/%2e%2e/.env', '/media/../.env',
+                                  '/media/orcamentos/' + 'a' * 32 + '.jpg', '/static/..%5c..%5c.env'])
+def test_rewrite_nao_permite_sair_das_pastas(via_vercel, ruim):
+    from urllib.parse import quote
+    r = via_vercel.get('/api/index?__caminho=' + quote(ruim, safe=''))
+    assert r.status_code == 404 and b'SECRET_KEY' not in r.data
+
+
+@pytest.mark.parametrize('alvo', ['//evil.com', '///evil.com/x', r'/\evil.com', 'https://evil.com/'])
+def test_rewrite_nao_vira_redirecionamento_externo(via_vercel, alvo):
+    from urllib.parse import quote, urlsplit
+    r = via_vercel.get('/api/index?__caminho=' + quote(alvo, safe=''))
+    destino = r.headers.get('Location')
+    assert destino is None or urlsplit(destino).netloc in ('', 'localhost')
+
+
+def test_rewrite_sem_injecao_de_cabecalho(via_vercel):
+    r = via_vercel.get('/api/index?__caminho=' + '/galeria%0d%0aSet-Cookie:%20x=1')
+    assert 'x=1' not in r.headers.get('Set-Cookie', '')
+    assert all('\n' not in v and '\r' not in v for _k, v in r.headers.items())
+
+
+def test_cache_da_cdn_so_sem_parametros(via_vercel):
+    # um parâmetro extra não pode gerar uma cópia em cache de conteúdo diferente do endereço pedido
+    limpo = via_vercel.get('/api/index?__caminho=/static/css/base.css')
+    assert 's-maxage' in limpo.headers['Cache-Control']
+    limpo.close()
+    sujo = via_vercel.get('/api/index?__caminho=/static/css/base.css&x=1')
+    assert 's-maxage' not in sujo.headers.get('Cache-Control', '')
+    sujo.close()

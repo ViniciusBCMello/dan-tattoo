@@ -8,7 +8,7 @@
     }
   },
   "rewrites": [
-    { "source": "/(.*)", "destination": "/api/index" }
+    { "source": "/(.*)", "destination": "/api/index?__caminho=/$1" }
   ],
   "crons": [
     { "path": "/cron/manter-banco", "schedule": "0 12 * * *" }

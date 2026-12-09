@@ -73,8 +73,10 @@ def aplicar_cabecalhos(resp):
     if request.blueprint == 'admin':
         h['Cache-Control'] = 'no-store'
         h.setdefault('X-Robots-Tag', 'noindex, nofollow')
-    elif request.endpoint == 'static' and not current_app.debug and resp.status_code == 200:
-        # CSS/JS/imagens fixas: a CDN guarda por 7 dias (a Vercel limpa a cada deploy)
+    elif (request.endpoint == 'static' and not current_app.debug and resp.status_code == 200
+          and not request.query_string):
+        # CSS/JS/imagens fixas: a CDN guarda por 7 dias (a Vercel limpa a cada deploy).
+        # Só sem parâmetros na URL: assim ninguém cria cópias em cache por variações do endereço.
         h['Cache-Control'] = 'public, max-age=3600, s-maxage=604800'
     return resp
 
