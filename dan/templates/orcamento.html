@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('orçamento') }} — dan.{% endblock %}
+
+{% block head %}
+<style>
+  .orc-titulo { font-size: 2rem; margin: 0.4rem 0 2rem; }
+  .field .erro {
+    display: block; margin-top: 0.4rem;
+    font-size: 0.72rem; color: #991b1b;
+  }
+  .field.tem-erro input,
+  .field.tem-erro select,
+  .field.tem-erro textarea { border-color: #c98b8b; }
+  .field .dica { display: block; margin-top: 0.4rem; font-size: 0.7rem; color: var(--light); }
+
+  /* upload */
+  .upload {
+    display: flex; align-items: center; gap: 0.9rem;
+    padding: 0.85rem 1rem;
+    border: 0.5px dashed var(--stone); border-radius: var(--radius);
+    background: var(--pearl); cursor: pointer;
+    font-size: 0.82rem; color: var(--mid);
+  }
+  .upload:hover { border-color: var(--earth); }
+  .upload input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .upload img { width: 48px; height: 48px; object-fit: cover; border-radius: 4px; }
+  .upload-remover {
+    margin-left: auto; font-size: 0.65rem; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--light); cursor: pointer;
+  }
+
+  .hp { position: absolute; left: -9999px; }   /* honeypot */
+
+  /* como funciona */
+  .processo {
+    background: var(--pearl); border-radius: var(--radius);
+    padding: 1.4rem 1.5rem; margin: 0 0 2.25rem;
+  }
+  .processo h2 { font-size: 1.25rem; margin: 0 0 0.9rem; font-weight: 400; }
+  .processo p { font-size: 0.88rem; line-height: 1.75; color: var(--mid); margin: 0; }
+
+  /* contato: whatsapp e/ou e-mail */
+  .contato { border: 0; padding: 0; margin: 0; }
+  .contato legend { font-size: 0.72rem; color: var(--light); margin-bottom: 0.9rem; padding: 0; }
+  .contato > .erro { display: block; margin: -0.4rem 0 0.9rem; font-size: 0.72rem; color: #991b1b; }
+  .contato > .erro:empty { display: none; }
+
+  .btn[disabled] { opacity: 0.5; pointer-events: none; }
+  .form-erro { color: #991b1b; font-size: 0.78rem; margin-bottom: 1rem; }
+
+  /* sucesso */
+  #orc-sucesso { display: none; padding: 1rem 0 3rem; }
+  #orc-sucesso.on { display: block; }
+  .wa-btn svg { width: 16px; height: 16px; fill: currentColor; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4 mb-3 fade-up">
+  <p class="label">{{ _('orçamento') }}</p>
+
+  {% if site.orcamento_processo %}
+  <section class="processo" id="como-funciona">
+    <h2 class="display">{{ _('como é feito o orçamento') }}</h2>
+    <p>{{ site.orcamento_processo | texto_rico }}</p>
+  </section>
+  {% endif %}
+
+  {% set msgs_js = {
+    'nome': _('informe seu nome'), 'whatsapp': _('informe um WhatsApp válido, com DDD'),
+    'email': _('informe um e-mail válido'), 'contato': _('deixe pelo menos um contato: WhatsApp ou e-mail'),
+    'regiao': _('selecione a região do corpo'), 'estilo': _('selecione o estilo'),
+    'tamanho': _('selecione o tamanho'),
+    'descricao': _('conte um pouco mais sobre a ideia (mín. 10 caracteres)'),
+    'tipo': _('envie uma imagem JPG, PNG ou WEBP'), 'grande': _('a imagem é muito grande (máx. 10 MB)'),
+    'confira': _('confira os campos destacados abaixo.'), 'falha': _('não foi possível enviar agora. tente novamente.'),
+    'offline': _('sem conexão. verifique a internet e tente novamente.'),
+    'escolher': _('escolher imagem'), 'enviando': _('enviando…'), 'enviar': _('enviar pedido'),
+  } %}
+  <form id="orc-form" method="post" enctype="multipart/form-data" novalidate data-msgs='{{ msgs_js | tojson }}'>
+    <h1 class="display orc-titulo">{{ _('conte sua ideia') }}</h1>
+
+    <p class="form-erro" id="form-erro" {% if not erros %}hidden{% endif %}>
+      {{ erros.form or _('confira os campos destacados abaixo.') }}
+    </p>
+
+    <div class="field {% if erros.nome %}tem-erro{% endif %}" data-campo="nome">
+      <label for="nome">{{ _('nome') }}</label>
+      <input id="nome" name="nome" type="text" autocomplete="name"
+             maxlength="120" required value="{{ dados.nome or '' }}">
+      <span class="erro">{{ erros.nome or '' }}</span>
+    </div>
+
+    <fieldset class="contato" data-campo="contato">
+      <legend>{{ _('como podemos te responder? preencha pelo menos um.') }}</legend>
+      <span class="erro">{{ erros.contato or '' }}</span>
+
+      <div class="field {% if erros.whatsapp or erros.contato %}tem-erro{% endif %}" data-campo="whatsapp">
+        <label for="whatsapp">{{ _('whatsapp') }}</label>
+        <input id="whatsapp" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel"
+               maxlength="30" placeholder="{{ _('(21) 99999-9999') }}"
+               value="{{ dados.whatsapp or '' }}">
+        <span class="erro">{{ erros.whatsapp or '' }}</span>
+      </div>
+
+      <div class="field {% if erros.email or erros.contato %}tem-erro{% endif %}" data-campo="email">
+        <label for="email">{{ _('e-mail') }}</label>
+        <input id="email" name="email" type="email" inputmode="email" autocomplete="email"
+               maxlength="254" placeholder="{{ _('voce@email.com') }}"
+               value="{{ dados.email or '' }}">
+        <span class="erro">{{ erros.email or '' }}</span>
+      </div>
+    </fieldset>
+
+    {% for campo, rotulo, opcoes in [('regiao', 'região do corpo', regioes),
+                                      ('estilo', 'estilo', estilos),
+                                      ('tamanho', 'tamanho', tamanhos)] %}
+    <div class="field {% if erros[campo] %}tem-erro{% endif %}" data-campo="{{ campo }}">
+      <label for="{{ campo }}">{{ _(rotulo) }}</label>
+      <select id="{{ campo }}" name="{{ campo }}" required>
+        <option value="" {% if not dados[campo] %}selected{% endif %}>{{ _('selecione') }}</option>
+        {% for o in opcoes %}
+        <option value="{{ o }}" {% if dados[campo] == o %}selected{% endif %}>{{ _(o) }}</option>
+        {% endfor %}
+      </select>
+      <span class="erro">{{ erros[campo] or '' }}</span>
+    </div>
+    {% endfor %}
+
+    <div class="field {% if erros.descricao %}tem-erro{% endif %}" data-campo="descricao">
+      <label for="descricao">{{ _('descrição') }}</label>
+      <textarea id="descricao" name="descricao" maxlength="2000" required
+                placeholder="{{ _('conte sua ideia, significado, referências...') }}">{{ dados.descricao or '' }}</textarea>
+      <span class="erro">{{ erros.descricao or '' }}</span>
+    </div>
+
+    <div class="field {% if erros.referencia %}tem-erro{% endif %}" data-campo="referencia">
+      <label for="referencia">{{ _('imagem de referência (opcional)') }}</label>
+      <label class="upload" for="referencia" style="margin:0; text-transform:none; letter-spacing:0; font-size:0.82rem;">
+        <input id="referencia" name="referencia" type="file"
+               accept="image/jpeg,image/png,image/webp">
+        <img id="ref-preview" alt="" hidden>
+        <span id="ref-nome">{{ _('escolher imagem') }}</span>
+        <span class="upload-remover" id="ref-remover" hidden>{{ _('remover') }}</span>
+      </label>
+      <span class="dica">{{ _('JPG, PNG ou WEBP · até 10 MB') }}</span>
+      <span class="erro">{{ erros.referencia or '' }}</span>
+    </div>
+
+    <input class="hp" type="text" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+    <button class="btn btn--full mt-1" type="submit" id="orc-enviar">{{ _('enviar pedido') }}</button>
+  </form>
+
+  <div id="orc-sucesso" aria-live="polite">
+    <h1 class="display orc-titulo">{{ _('pedido recebido') }}</h1>
+    <p style="font-size:0.9rem; color:var(--mid); line-height:1.6; margin-bottom:1.75rem;">
+      {{ _('Obrigado! Seu pedido foi salvo. Para agilizar, envie o resumo pelo WhatsApp do estúdio. A mensagem já vai pronta.') }}
+    </p>
+    <a class="btn btn--full wa-btn" id="wa-link" href="#" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm0 18.2a8.2 8.2 0 01-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1112 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 01-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 00-.7.3 3 3 0 00-.9 2.2 5.2 5.2 0 001.1 2.7 11.8 11.8 0 004.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 001.8-1.2 2.2 2.2 0 00.1-1.3c0-.1-.2-.2-.5-.3z"/></svg>
+      {{ _('enviar pelo whatsapp') }}
+    </a>
+    <a class="btn btn--full mt-2" href="{{ url_for('publico.index') }}" style="border-color:var(--stone); color:var(--mid);">{{ _('voltar ao início') }}</a>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/orcamento.js') }}" defer></script>
+{% endblock %}

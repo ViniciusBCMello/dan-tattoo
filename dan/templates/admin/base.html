@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% block title %}admin{% endblock %} — dan.</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+  <meta name="csrf" content="{{ csrf_token() }}">
+</head>
+<body class="adm">
+
+  <header class="adm-header">
+    <a href="{{ url_for('admin.dashboard') }}" class="adm-logo">dan<span>.</span><small>admin</small></a>
+    {% if current_user.is_authenticated %}
+    <div class="adm-topo-acoes">
+      <a class="adm-link-mini" href="{{ url_for('publico.index') }}" target="_blank" rel="noopener">ver site ↗</a>
+      <form method="post" action="{{ url_for('admin.sair') }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <button class="adm-link-mini" type="submit">sair</button>
+      </form>
+    </div>
+    {% endif %}
+  </header>
+
+  {% if current_user.is_authenticated %}
+  {% set ep = request.endpoint %}
+  <nav class="adm-nav">
+    <a href="{{ url_for('admin.dashboard') }}" class="{{ 'on' if ep == 'admin.dashboard' }}">painel</a>
+    <a href="{{ url_for('admin.orcamentos') }}" class="{{ 'on' if ep and ep.startswith('admin.orcamento') }}">orçamentos{% if qtd_novos %}<span class="qtd">{{ qtd_novos }}</span>{% endif %}</a>
+    <a href="{{ url_for('admin.galeria') }}" class="{{ 'on' if ep == 'admin.galeria' }}">galeria</a>
+    <a href="{{ url_for('admin.conteudo_site') }}" class="{{ 'on' if ep == 'admin.conteudo_site' }}">textos do site</a>
+    <a href="{{ url_for('admin.faq') }}" class="{{ 'on' if ep and ep.startswith('admin.faq') }}">FAQ</a>
+    <a href="{{ url_for('admin.estudio') }}" class="{{ 'on' if ep == 'admin.estudio' }}">estúdio</a>
+  </nav>
+  {% endif %}
+
+  <main class="adm-main">
+    {% with msgs = get_flashed_messages() %}
+      {% for m in msgs %}<div class="flash">{{ m }}</div>{% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <script src="{{ url_for('static', filename='js/admin.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

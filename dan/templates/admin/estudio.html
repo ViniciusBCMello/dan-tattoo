@@ -1,0 +1,76 @@
+{% extends 'admin/base.html' %}
+{% block title %}estúdio{% endblock %}
+{% block content %}
+<p class="label">configurações</p>
+<h1 class="adm-titulo">estúdio</h1>
+
+{% set ajudas = {
+  'whatsapp': 'recebe os pedidos de orçamento. ex.: (21) 99999-9999 — números de fora do Brasil com + e o código do país. vazio = usa o do arquivo .env (' ~ whatsapp_env ~ ').',
+  'instagram': 'aparece no rodapé da página inicial.',
+  'endereco': 'aparece no rodapé. deixe vazio para não mostrar.',
+  'horarios': 'aparece no rodapé. ex.: seg a sex, 10h às 19h',
+  'horarios_en': 'para quem vê o site em inglês. ex.: Mon to Fri, 10am to 7pm. vazio = usa o texto em português.',
+  'categorias': 'são as opções de categoria da galeria e os filtros do site.',
+} %}
+
+<form method="post">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <section class="card">
+    <h2>dados do estúdio</h2>
+    {% for chave, (rotulo, _p, tipo) in campos.items() %}
+      {% set valor = valores[chave] %}{% set ajuda = ajudas.get(chave) %}
+      {% include 'admin/_campo.html' %}
+    {% endfor %}
+    <button class="btn btn--full" type="submit">salvar</button>
+  </section>
+</form>
+
+<section class="card mt-2" id="email">
+  <h2>avisos por e-mail</h2>
+  {% if smtp_falta %}
+  <div class="aviso-box">
+    <b>o envio de e-mail ainda não está ligado no servidor.</b> os avisos e as respostas por e-mail só funcionam
+    depois que o arquivo <code>.env</code> tiver os dados da conta que envia (faltam: <code>{{ smtp_falta | join(', ') }}</code>).
+    veja o passo a passo no DEPLOY.md. enquanto isso, os pedidos continuam chegando normalmente no painel.
+  </div>
+  {% endif %}
+  <form method="post" action="{{ url_for('admin.email_config') }}">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    {% set ajudas_email = {
+      'email_notificacao': 'para onde vai o aviso de pedido novo. pode ser mais de um, separados por vírgula.',
+      'email_contato': 'quando o cliente responder um e-mail seu, a resposta vai para este endereço. vazio = vai para o remetente do site.',
+    } %}
+    {% for chave, (rotulo, _p, tipo) in campos_email.items() %}
+      {% set valor = valores[chave] %}{% set ajuda = ajudas_email.get(chave) %}
+      {% include 'admin/_campo.html' %}
+    {% endfor %}
+    <button class="btn btn--full" type="submit">salvar</button>
+  </form>
+  <form method="post" action="{{ url_for('admin.email_teste') }}" class="mt-2">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <button class="btn btn--full btn--sm" type="submit" {{ 'disabled' if smtp_falta }}>enviar e-mail de teste</button>
+  </form>
+</section>
+
+<form method="post" action="{{ url_for('admin.senha') }}" id="senha">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <section class="card mt-2">
+    <h2>trocar senha · {{ current_user.username }}</h2>
+    <div class="field">
+      <label for="atual">senha atual</label>
+      <input id="atual" name="atual" type="password" autocomplete="current-password" required>
+    </div>
+    <div class="linha-campos">
+      <div class="field">
+        <label for="nova">nova senha</label>
+        <input id="nova" name="nova" type="password" autocomplete="new-password" minlength="10" required>
+      </div>
+      <div class="field">
+        <label for="confirmar">confirmar</label>
+        <input id="confirmar" name="confirmar" type="password" autocomplete="new-password" minlength="10" required>
+      </div>
+    </div>
+    <button class="btn btn--full" type="submit">trocar senha</button>
+  </section>
+</form>
+{% endblock %}

@@ -1,0 +1,209 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('inspirações') }} — dan.{% endblock %}
+
+{% block content %}
+
+<div style="padding: 2rem 1.75rem 1.25rem; border-bottom: 0.5px solid var(--mist);">
+  <p class="label" style="margin-bottom: 0.4rem;">{{ _('referências') }}</p>
+  <h1 class="display" style="font-size: 2rem;">{{ _('onde será') }}<br>{{ _('sua tatuagem?') }}</h1>
+</div>
+
+<!-- ── layout: gil + painel ── -->
+<div style="
+  display: flex;
+  gap: 0;
+  min-height: calc(100dvh - var(--header-h) - var(--nav-h) - 100px);
+">
+
+  <!-- coluna gil -->
+  <div style="
+    width: 280px;
+    flex-shrink: 0;
+    border-right: 0.5px solid var(--mist);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 1.5rem 0.75rem 1rem;
+    position: sticky;
+    top: var(--header-h);
+    max-height: calc(100dvh - var(--header-h) - var(--nav-h));
+    overflow-y: auto;
+  ">
+    <p style="
+      font-size: 0.55rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--stone);
+      margin-bottom: 1rem;
+      text-align: center;
+    ">{{ _('toque numa região') }}</p>
+
+    <!-- wrapper agora se ajusta exatamente ao tamanho da imagem -->
+    <div id="gil-wrapper" style="position: relative; width: 100%; line-height: 0;">
+
+      <img id="gil-img" src="{{ url_for('static', filename='img/gil-frente.png') }}"
+           data-frente="{{ url_for('static', filename='img/gil-frente.png') }}"
+           data-costas="{{ url_for('static', filename='img/gil-costas.png') }}"
+           style="display: block; width: 100%; height: auto;">
+
+      <!-- ZONAS — FRENTE -->
+      <div class="zona zona-frente" data-zone="cabeca"    style="position: absolute; top: 4%;  left: 22%; width: 56%; height: 21%;"></div>
+      <div class="zona zona-frente" data-zone="pescoco"   style="position: absolute; top: 24%; left: 36%; width: 28%; height: 7%;"></div>
+      <div class="zona zona-frente" data-zone="peito"     style="position: absolute; top: 30%; left: 26%; width: 48%; height: 15%;"></div>
+      <div class="zona zona-frente" data-zone="abdomen"   style="position: absolute; top: 44%; left: 30%; width: 40%; height: 14%;"></div>
+
+      <div class="zona zona-frente" data-zone="braco"     style="position: absolute; top: 31%; left: 6%;  width: 19%; height: 21%;"></div>
+      <div class="zona zona-frente" data-zone="braco"     style="position: absolute; top: 31%; right: 6%; width: 19%; height: 21%;"></div>
+
+      <div class="zona zona-frente" data-zone="antebraco" style="position: absolute; top: 51%; left: 4%;  width: 19%; height: 22%;"></div>
+      <div class="zona zona-frente" data-zone="antebraco" style="position: absolute; top: 51%; right: 4%; width: 19%; height: 22%;"></div>
+
+      <div class="zona zona-frente" data-zone="coxa"      style="position: absolute; top: 58%; left: 28%; width: 21%; height: 15%;"></div>
+      <div class="zona zona-frente" data-zone="coxa"      style="position: absolute; top: 58%; right: 28%; width: 21%; height: 15%;"></div>
+
+      <div class="zona zona-frente" data-zone="perna"     style="position: absolute; top: 73%; left: 28%; width: 21%; height: 18%;"></div>
+      <div class="zona zona-frente" data-zone="perna"     style="position: absolute; top: 73%; right: 28%; width: 21%; height: 18%;"></div>
+
+
+      <!-- ZONAS — COSTAS -->
+      <div class="zona zona-costas" data-zone="cabeca"    style="position: absolute; top: 2%;  left: 18%; width: 64%; height: 20%; display: none;"></div>
+      <div class="zona zona-costas" data-zone="pescoco"   style="position: absolute; top: 21%; left: 36%; width: 28%; height: 7%;  display: none;"></div>
+      <div class="zona zona-costas" data-zone="costas"    style="position: absolute; top: 28%; left: 26%; width: 48%; height: 18%; display: none;"></div>
+
+      <div class="zona zona-costas" data-zone="braco"     style="position: absolute; top: 31%; left: 6%;  width: 19%; height: 21%; display: none;"></div>
+      <div class="zona zona-costas" data-zone="braco"     style="position: absolute; top: 31%; right: 6%; width: 19%; height: 21%; display: none;"></div>
+
+      <div class="zona zona-costas" data-zone="antebraco" style="position: absolute; top: 51%; left: 4%;  width: 19%; height: 22%; display: none;"></div>
+      <div class="zona zona-costas" data-zone="antebraco" style="position: absolute; top: 51%; right: 4%; width: 19%; height: 22%; display: none;"></div>
+
+      <div class="zona zona-costas" data-zone="coxa"      style="position: absolute; top: 58%; left: 28%; width: 21%; height: 15%; display: none;"></div>
+      <div class="zona zona-costas" data-zone="coxa"      style="position: absolute; top: 58%; right: 28%; width: 21%; height: 15%; display: none;"></div>
+
+      <div class="zona zona-costas" data-zone="perna"     style="position: absolute; top: 73%; left: 28%; width: 21%; height: 18%; display: none;"></div>
+      <div class="zona zona-costas" data-zone="perna"     style="position: absolute; top: 73%; right: 28%; width: 21%; height: 18%; display: none;"></div>
+
+      <!-- lombar / quadril / rabo — mapeado para "abdomen" no painel -->
+      <div class="zona zona-costas" data-zone="abdomen"   style="position: absolute; top: 46%; left: 33%; width: 38%; height: 17%; display: none;"></div>
+
+    </div>
+
+    <button id="toggle-view" data-txt-frente="{{ _('ver frente') }}" data-txt-costas="{{ _('ver costas') }}" style="
+      margin-top: 0.75rem;
+      padding: 0.45rem 0.9rem;
+      font-size: 0.6rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      background: var(--pearl);
+      border: 0.5px solid var(--stone);
+      border-radius: 20px;
+      color: var(--mid);
+      cursor: pointer;
+    ">{{ _('ver costas') }}</button>
+
+    {% if config.DEBUG %}
+    <label style="
+      margin-top: 0.6rem;
+      font-size: 0.55rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--stone);
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      cursor: pointer;
+    ">
+      <input type="checkbox" id="debug-toggle" style="accent-color: var(--earth);">
+      calibrar zonas
+    </label>
+    {% endif %}
+
+    <p id="zona-label" style="
+      font-size: 0.6rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--light);
+      margin-top: 0.6rem;
+      text-align: center;
+      transition: color .2s;
+    ">—</p>
+
+  </div>
+
+  <!-- coluna painel -->
+  <div style="flex: 1; padding: 1.5rem 1.25rem; min-width: 0;">
+
+    <div id="panel-default">
+      <p style="font-size: 0.78rem; color: var(--light); line-height: 1.9;">
+        {{ _('Selecione uma região') }}<br>{{ _('para ver sugestões.') }}
+      </p>
+    </div>
+
+    {% set zonas = [
+      ('cabeca',    'Cabeça',     'crânio · nuca · têmpora',
+        [('Mandala', 'ornamental'), ('Lettering', 'fine line'), ('Sol / Lua', 'blackwork')]),
+      ('pescoco',   'Pescoço',    'frente · lateral · nuca',
+        [('Serpente', 'blackwork'), ('Floral', 'fine line'), ('Símbolo', 'ornamental')]),
+      ('peito',     'Peito',      'centro · clavícula · costela',
+        [('Fênix', 'ilustrativo'), ('Mandala', 'ornamental'), ('Floral', 'fine line')]),
+      ('costas',    'Costas',     'coluna · omoplata · cintura',
+        [('Fênix', 'ilustrativo'), ('Asas', 'ilustrativo'), ('Mandala', 'ornamental')]),
+      ('abdomen',   'Abdômen',    'costela · umbigo · quadril',
+        [('Surrealista', 'ilustrativo'), ('Botânico', 'fine line'), ('Geométrico', 'blackwork')]),
+      ('braco',     'Braço',      'bíceps · ombro · manga',
+        [('Leão', 'ilustrativo'), ('Geométrico', 'ornamental'), ('Oriental', 'blackwork')]),
+      ('antebraco', 'Antebraço',  'interno · externo',
+        [('Adaga', 'blackwork'), ('Floral', 'fine line'), ('Lettering', 'fine line')]),
+      ('mao',       'Mão',        'costas · dedos · pulso',
+        [('Teia', 'blackwork'), ('Olho', 'ornamental'), ('Símbolo', 'fine line')]),
+      ('coxa',      'Coxa',       'lateral · interna · frontal',
+        [('Tigre', 'ilustrativo'), ('Lótus', 'ornamental'), ('Onda', 'blackwork')]),
+      ('perna',     'Canela',     'panturrilha · shin',
+        [('Âncora', 'blackwork'), ('Floral', 'fine line'), ('Surrealista', 'ilustrativo')]),
+    ] %}
+
+    {% for zid, znome, zdesc, zitems in zonas %}
+    <div id="panel-{{ zid }}" data-nome="{{ _(znome) }}" style="display: none;">
+      <p class="label" style="margin-bottom: 0.2rem;">{{ _(znome) }}</p>
+      <p style="font-size: 0.72rem; color: var(--light); margin-bottom: 1.5rem;">{{ _(zdesc) }}</p>
+
+      {% for item in inspiracao_items[zid] %}
+      <a href="{{ url_for('orcamento.formulario', regiao=znome, estilo=item.estilo) }}"
+         style="display: flex; align-items: center; gap: 0.75rem;
+                padding: 0.7rem 0; border-bottom: 0.5px solid var(--mist); text-decoration: none;">
+        <img src="{{ url_for('static', filename=item.imagem) }}"
+             alt="{{ _(item.nome) }}"
+             style="width: 48px; height: 48px; object-fit: cover; border-radius: 6px; flex-shrink: 0;">
+        <div style="flex: 1; min-width: 0;">
+          <p style="font-size: 0.82rem; color: var(--black); margin-bottom: 0.15rem;
+                    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+            {{ _(item.nome) }}
+          </p>
+          <p style="font-size: 0.62rem; color: var(--light); letter-spacing: 0.1em;">
+            {{ _(item.estilo) }}
+          </p>
+        </div>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+             stroke="var(--earth)" stroke-width="1.5" stroke-linecap="round" style="flex-shrink:0;">
+          <path d="M5 12h14M12 5l7 7-7 7"/>
+        </svg>
+      </a>
+      {% endfor %}
+    </div>
+    {% endfor %}
+
+  </div>
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+<style>
+  .zona.debug {
+    background: rgba(179, 159, 134, 0.28);
+    border: 1px dashed var(--earth2);
+  }
+</style>
+
+<script src="{{ url_for('static', filename='js/inspiracoes.js') }}" defer></script>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('dúvidas') }} — dan.{% endblock %}
+
+{% block head %}
+<style>
+  .faq-topo { padding: 2rem 1.75rem 1.25rem; border-bottom: 0.5px solid var(--mist); }
+  .faq-corpo { max-width: 720px; padding: 1.5rem 1.75rem 3rem; }
+  .faq-secao + .faq-secao { margin-top: 2.25rem; }
+  .faq-secao > .label { margin-bottom: 0.6rem; }
+  .faq-q { border-bottom: 0.5px solid var(--mist); }
+  .faq-q summary {
+    cursor: pointer; list-style: none; padding: 1.05rem 0;
+    display: flex; justify-content: space-between; gap: 1rem;
+    font-size: 0.95rem; color: var(--black);
+  }
+  .faq-q summary::-webkit-details-marker { display: none; }
+  .faq-q summary::after { content: '+'; color: var(--light); font-size: 1.1rem; line-height: 1; }
+  .faq-q[open] summary::after { content: '−'; }
+  .faq-q .resp { padding: 0 0 1.15rem; font-size: 0.86rem; line-height: 1.75; color: var(--mid); }
+  .faq-fim { margin-top: 2.75rem; padding: 1.4rem 1.5rem; background: var(--pearl); border-radius: var(--radius); }
+  .faq-fim p { font-size: 0.86rem; color: var(--mid); margin: 0.35rem 0 1.1rem; line-height: 1.6; }
+  @media (min-width: 768px) { .faq-corpo { padding-left: 3rem; padding-right: 3rem; } .faq-topo { padding-left: 3rem; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="faq-topo">
+  <p class="label" style="margin-bottom: 0.4rem;">{{ _('dúvidas') }}</p>
+  <h1 class="display" style="font-size: 2rem;">{{ _('perguntas frequentes') }}</h1>
+</div>
+
+<div class="faq-corpo fade-up">
+  {% for titulo, perguntas in secoes %}
+  <section class="faq-secao">
+    <h2 class="label">{{ titulo }}</h2>
+    {% for pergunta, resposta in perguntas %}
+    <details class="faq-q">
+      <summary>{{ pergunta }}</summary>
+      <div class="resp">{{ resposta | texto_rico }}</div>
+    </details>
+    {% endfor %}
+  </section>
+  {% endfor %}
+
+  <div class="faq-fim">
+    <p class="label" style="margin:0">{{ _('não encontrou sua dúvida?') }}</p>
+    <p>{{ _('conte sua ideia no formulário de orçamento e a gente responde.') }}</p>
+    <a class="btn" href="{{ url_for('orcamento.formulario') }}">{{ _('solicitar orçamento') }}</a>
+  </div>
+</div>
+{% endblock %}

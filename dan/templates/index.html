@@ -1,0 +1,226 @@
+{% extends 'base.html' %}
+{% block title %}dan.{% endblock %}
+
+{% block content %}
+
+<!-- ── hero ── -->
+<section style="
+  height: calc(100dvh - var(--header-h) - var(--nav-h));
+  position: relative;
+  overflow: hidden;
+  background: var(--black);
+">
+
+  <!-- FOTO DO ARTISTA — substitua o src quando tiver a foto real -->
+  <img
+    src="{{ midia(site.hero_imagem or 'img/hero.jpg') }}"
+    alt="{{ site.estudio_nome }}"
+    style="
+      width: 100%; height: 100%;
+      object-fit: cover;
+      object-position: center center;
+      display: block;
+      opacity: 0.85;
+    "
+  >
+
+  <!-- overlay escuro na base para o botão respirar -->
+  <div style="
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 40%;
+    background: linear-gradient(to top, rgba(28,26,24,0.85) 0%, transparent 100%);
+  "></div>
+
+ <!-- texto sobreposto — canto inferior esquerdo -->
+  <div style="
+    position: absolute;
+    bottom: 2.5rem; left: 1.75rem;
+    right: 1.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  ">
+
+    <h1 style="
+      font-family: var(--font-display);
+      font-weight: 300;
+      font-size: clamp(2.2rem, 7vw, 3.5rem);
+      color: var(--white);
+      letter-spacing: 0.05em;
+      line-height: 1;
+      margin-bottom: 0.4rem;
+    ">{{ site.hero_titulo }}<span style="color: var(--earth);">.</span></h1>
+
+    <p style="
+      font-size: 0.7rem;
+      font-weight: 300;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.6);
+    ">{{ site.hero_subtitulo }}</p>
+
+    <p style="
+      font-size: 0.7rem;
+      font-weight: 300;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.4);
+    ">{{ site.hero_local }}</p>
+
+    <p style="
+      font-size: 0.7rem;
+      font-weight: 300;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--earth);
+      margin-top: 0.5rem;
+    ">{{ site.hero_status }}</p>
+
+    <div style="margin-top: 1.5rem;">
+      <a href="{{ url_for('orcamento.formulario') }}" class="btn" style="
+        border-color: rgba(255,255,255,0.25);
+        color: var(--white);
+        font-size: 0.62rem;
+      ">{{ _('solicitar orçamento') }}</a>
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- ── galeria preview ── -->
+<section>
+
+  <div class="gallery-grid">
+    {% for t in destaques %}
+    <div class="gallery-item">
+      <img src="{{ midia(t.imagem) }}"
+           alt="" loading="lazy">
+    </div>
+    {% else %}
+    {% for i in range(6) %}
+    <div style="aspect-ratio:1; background: var(--mist);"></div>
+    {% endfor %}
+    {% endfor %}
+  </div>
+
+  <div class="container" style="padding-top: 1.25rem; padding-bottom: 1.25rem;">
+    <a href="{{ url_for('publico.galeria') }}" class="btn btn--full">{{ _('ver galeria') }}</a>
+  </div>
+
+</section>
+
+
+<!-- ── sobre (aparece quando a bio é preenchida no admin) ── -->
+{% if site.sobre_texto or site.sobre_imagem %}
+<section style="border-top: 0.5px solid var(--mist); padding: 2.5rem 0;">
+  <div class="container">
+    <p class="label mb-2">{{ site.sobre_titulo }}</p>
+    {% if site.sobre_imagem %}
+    <img src="{{ midia(site.sobre_imagem) }}" alt="{{ site.hero_titulo }}"
+         style="width: 100%; aspect-ratio: 4/5; object-fit: cover; border-radius: var(--radius); margin-bottom: 1.5rem;">
+    {% endif %}
+    {% if site.sobre_texto %}
+    <p style="font-size: 0.9rem; line-height: 1.75; color: var(--ink);">{{ site.sobre_texto | texto_rico }}</p>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+
+<!-- ── frase + links ── -->
+<section style="border-top: 0.5px solid var(--mist); padding: 2.5rem 0 1rem;">
+  <div class="container">
+
+    <p class="display fade-up" style="
+      font-size: clamp(1.4rem, 5vw, 2rem);
+      color: var(--black);
+      line-height: 1.3;
+      margin-bottom: 2.5rem;
+      max-width: 320px;
+    ">
+      {{ site.frase | texto_rico }}
+    </p>
+
+    <div style="border-top: 0.5px solid var(--mist);">
+
+      <a href="{{ url_for('publico.galeria') }}" style="
+        display: flex; align-items: center;
+        justify-content: space-between;
+        padding: 1.1rem 0;
+        border-bottom: 0.5px solid var(--mist);
+      ">
+        <span style="font-size:0.7rem; letter-spacing:0.18em; text-transform:uppercase; color:var(--ink);">
+          {{ _('galeria') }}
+        </span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+             stroke="var(--earth)" stroke-width="1.5" stroke-linecap="round">
+          <path d="M5 12h14M12 5l7 7-7 7"/>
+        </svg>
+      </a>
+
+      <a href="{{ url_for('publico.inspiracoes') }}" style="
+        display: flex; align-items: center;
+        justify-content: space-between;
+        padding: 1.1rem 0;
+        border-bottom: 0.5px solid var(--mist);
+      ">
+        <span style="font-size:0.7rem; letter-spacing:0.18em; text-transform:uppercase; color:var(--ink);">
+          {{ _('inspirações') }}
+        </span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+             stroke="var(--earth)" stroke-width="1.5" stroke-linecap="round">
+          <path d="M5 12h14M12 5l7 7-7 7"/>
+        </svg>
+      </a>
+
+      <a href="{{ url_for('orcamento.formulario') }}" style="
+        display: flex; align-items: center;
+        justify-content: space-between;
+        padding: 1.1rem 0;
+        border-bottom: 0.5px solid var(--mist);
+      ">
+        <span style="font-size:0.7rem; letter-spacing:0.18em; text-transform:uppercase; color:var(--ink);">
+          {{ _('orçamento') }}
+        </span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+             stroke="var(--earth)" stroke-width="1.5" stroke-linecap="round">
+          <path d="M5 12h14M12 5l7 7-7 7"/>
+        </svg>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ── footer ── -->
+<footer style="
+  border-top: 0.5px solid var(--mist);
+  padding: 2rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--pearl);
+">
+  <p class="display" style="font-size:1.4rem; letter-spacing:0.3em;">
+    dan<span style="color:var(--earth);">.</span>
+  </p>
+  <p style="font-size:0.6rem; color:var(--light); letter-spacing:0.12em; text-transform:uppercase;">
+    {{ site.rodape_local }}
+  </p>
+</footer>
+{% if site.instagram or site.endereco or site.horarios %}
+<div style="background: var(--pearl); padding: 0 1.25rem 2rem; font-size: 0.72rem;
+            color: var(--mid); line-height: 1.7; display: grid; gap: 1rem;">
+  {% if site.instagram %}
+  <a href="https://instagram.com/{{ site.instagram | replace('@', '') }}" target="_blank" rel="noopener"
+     style="color: var(--earth2);">{{ site.instagram }}</a>
+  {% endif %}
+  {% if site.endereco %}<p>{{ site.endereco | texto_rico }}</p>{% endif %}
+  {% if site.horarios %}<p>{{ site.horarios | texto_rico }}</p>{% endif %}
+</div>
+{% endif %}
+
+{% endblock %}

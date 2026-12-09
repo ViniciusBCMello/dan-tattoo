@@ -1,0 +1,22 @@
+# ambiente
+.venv/
+venv/
+.env
+
+# dados locais (banco, uploads) — nunca vão para o repositório
+instance/
+*.db
+_backup/
+
+# python / testes
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+
+# documentos pessoais (não fazem parte do site)
+*.pdf
+dan_tattoo_roadmap.html
+
+# configurações locais do editor / Claude
+.claude/settings.local.json

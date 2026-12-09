@@ -1,0 +1,24 @@
+{% extends 'admin/base.html' %}
+{% block title %}entrar{% endblock %}
+{% block content %}
+<div class="login-box fade-up">
+  <p class="label">área do estúdio</p>
+  <h1 class="adm-titulo">entrar</h1>
+
+  {% if erro %}<div class="aviso">{{ erro }}</div>{% endif %}
+
+  <form method="post">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <div class="field">
+      <label for="usuario">usuário</label>
+      <input id="usuario" name="usuario" autocomplete="username" autocapitalize="none" required autofocus>
+    </div>
+    <div class="field">
+      <label for="senha">senha</label>
+      <input id="senha" name="senha" type="password" autocomplete="current-password" required>
+    </div>
+    <label class="check"><input type="checkbox" name="lembrar" value="1"> manter conectado neste aparelho</label>
+    <button class="btn btn--full" type="submit">entrar</button>
+  </form>
+</div>
+{% endblock %}

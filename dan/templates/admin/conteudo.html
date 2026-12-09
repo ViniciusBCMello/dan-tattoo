@@ -1,0 +1,69 @@
+{% extends 'admin/base.html' %}
+{% block title %}textos do site{% endblock %}
+{% block content %}
+<p class="label">página inicial</p>
+<h1 class="adm-titulo">textos e imagens</h1>
+
+{% set ajudas = {
+  'frase': 'cada linha vira uma linha no site. coloque *entre asteriscos* o trecho que deve aparecer em destaque.',
+  'sobre_texto': 'a seção "sobre" só aparece no site quando a bio ou a foto do artista estiver preenchida.',
+  'orcamento_processo': 'aparece no topo da página de orçamento. deixe uma linha em branco entre os parágrafos. vazio = não mostra.',
+} %}
+
+<form method="post" enctype="multipart/form-data">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+
+  <section class="card">
+    <h2>topo da página</h2>
+    {% for chave in ['hero_titulo', 'hero_subtitulo', 'hero_local', 'hero_status'] %}
+      {% set rotulo, _p, tipo = campos[chave] %}
+      {% set valor = valores[chave] %}{% set ajuda = ajudas.get(chave) %}
+      {% include 'admin/_campo.html' %}
+    {% endfor %}
+  </section>
+
+  <section class="card">
+    <h2>textos</h2>
+    {% for chave in ['frase', 'sobre_titulo', 'sobre_texto', 'rodape_local', 'orcamento_processo'] %}
+      {% set rotulo, _p, tipo = campos[chave] %}
+      {% set valor = valores[chave] %}{% set ajuda = ajudas.get(chave) %}
+      {% include 'admin/_campo.html' %}
+    {% endfor %}
+  </section>
+
+  <section class="card">
+    <h2>versão em inglês 🇺🇸</h2>
+    <p class="ajuda mb-2">aparece para quem escolhe inglês no site. campo vazio = mostra o texto em português.
+      nome, cidade e título do topo são iguais nos dois idiomas.</p>
+    {% for chave in ['hero_subtitulo_en', 'hero_status_en', 'frase_en', 'sobre_titulo_en', 'sobre_texto_en', 'orcamento_processo_en'] %}
+      {% set rotulo, _p, tipo = campos[chave] %}
+      {% set valor = valores[chave] %}{% set ajuda = ajudas.get(chave) %}
+      {% include 'admin/_campo.html' %}
+    {% endfor %}
+  </section>
+
+  <section class="card">
+    <h2>imagens</h2>
+    {% for chave, (rotulo, padrao) in imagens.items() %}
+    <div class="field">
+      <label for="{{ chave }}">{{ rotulo }}</label>
+      {% if valores[chave] %}
+      <div class="img-atual">
+        <img src="{{ midia(valores[chave]) }}" alt="">
+        {% if valores[chave] != padrao %}
+        <label class="check" style="margin:0"><input type="checkbox" name="{{ chave }}__remover" value="1"> voltar ao padrão</label>
+        {% else %}
+        <span class="ajuda">imagem padrão</span>
+        {% endif %}
+      </div>
+      {% endif %}
+      <input id="{{ chave }}" name="{{ chave }}" type="file" accept="image/jpeg,image/png,image/webp">
+    </div>
+    {% endfor %}
+  </section>
+
+  <div class="card" style="position: sticky; bottom: 0.75rem;">
+    <button class="btn btn--full" type="submit">salvar alterações</button>
+  </div>
+</form>
+{% endblock %}

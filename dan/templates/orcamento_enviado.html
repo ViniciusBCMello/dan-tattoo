@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('pedido recebido') }} — dan.{% endblock %}
+{% block content %}
+<div class="container mt-4 mb-3 fade-up">
+  <p class="label">{{ _('orçamento') }}</p>
+  <h1 class="display" style="font-size:2rem; margin:0.4rem 0 2rem;">{{ _('pedido recebido') }}</h1>
+  <p style="font-size:0.9rem; color:var(--mid); line-height:1.6; margin-bottom:1.75rem;">
+    {{ _('Obrigado, %(nome)s! Seu pedido foi salvo. Para agilizar, envie o resumo pelo WhatsApp do estúdio. A mensagem já vai pronta.', nome=pedido.nome) }}
+  </p>
+  <a class="btn btn--full" href="{{ whatsapp_url }}" target="_blank" rel="noopener">{{ _('enviar pelo whatsapp') }}</a>
+  <a class="btn btn--full mt-2" href="{{ url_for('publico.index') }}"
+     style="border-color:var(--stone); color:var(--mid);">{{ _('voltar ao início') }}</a>
+</div>
+{% endblock %}

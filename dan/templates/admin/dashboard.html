@@ -1,0 +1,63 @@
+{% extends 'admin/base.html' %}
+{% block title %}painel{% endblock %}
+{% block content %}
+<p class="label">visão geral</p>
+<h1 class="adm-titulo">olá, {{ current_user.username }}</h1>
+
+{% if senha_fraca %}
+<div class="aviso">
+  Sua senha é curta demais (menos de 10 caracteres). <a href="{{ url_for('admin.estudio') }}#senha">Troque agora</a>
+  antes de colocar o site no ar.
+</div>
+{% endif %}
+
+<div class="kpis">
+  <a class="kpi destaque" href="{{ url_for('admin.orcamentos', status='novo') }}">
+    <b>{{ cards.novos }}</b><span>pedidos novos</span>
+  </a>
+  <div class="kpi"><b>{{ cards.hoje }}</b><span>pedidos hoje</span></div>
+  <div class="kpi"><b>{{ cards.semana }}</b><span>últimos 7 dias</span></div>
+  <a class="kpi" href="{{ url_for('admin.galeria') }}">
+    <b>{{ cards.fotos }}</b><span>fotos · {{ cards.destaques }} em destaque</span>
+  </a>
+</div>
+
+<div class="duas-col">
+  <section class="card">
+    <h2>últimas solicitações</h2>
+    <div class="lista">
+      {% for o in ultimos %}
+      <a href="{{ url_for('admin.orcamento_ver', id=o.id) }}">
+        <div class="principal">
+          <p>{{ o.nome }}</p>
+          <small>{{ o.regiao }} · {{ o.estilo }} · {{ o.criado_em | hora_local('%d/%m %H:%M') }}</small>
+        </div>
+        <span class="badge badge--{{ o.status }}">{{ STATUS_NOMES.get(o.status, o.status) }}</span>
+      </a>
+      {% else %}
+      <p class="vazio">nenhum pedido ainda.</p>
+      {% endfor %}
+    </div>
+    {% if ultimos %}
+    <a class="btn btn--full btn--sm mt-2" href="{{ url_for('admin.orcamentos') }}">ver todos</a>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2>atividade recente</h2>
+    <div class="lista">
+      {% for f in feed %}
+      <a href="{{ f.url }}">
+        <div class="principal">
+          <p>{{ f.texto }}</p>
+          <small>{{ f.quando | hora_local }}</small>
+        </div>
+      </a>
+      {% else %}
+      <p class="vazio">sem atividade.</p>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+<p class="ajuda mt-2">horários de Brasília.</p>
+{% endblock %}

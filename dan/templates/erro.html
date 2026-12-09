@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}{{ codigo }} — dan.{% endblock %}
+{% block content %}
+<div class="container mt-4 mb-3 fade-up" style="text-align:center; padding-top: 3rem;">
+  <p class="label">{{ _('erro') }} {{ codigo }}</p>
+  <h1 class="display" style="font-size:2rem; margin:0.5rem 0 1rem;">{{ _(mensagem) }}</h1>
+  {% if detalhe %}<p style="font-size:0.85rem; color:var(--mid); margin-bottom:1.5rem;">{{ _(detalhe) }}</p>{% endif %}
+  <a class="btn" href="{{ url_for('publico.index') }}">{{ _('voltar ao início') }}</a>
+</div>
+{% endblock %}

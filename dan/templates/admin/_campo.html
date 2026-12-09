@@ -1,0 +1,14 @@
+{# um campo de configuração: (chave, rótulo, tipo) + valor atual #}
+<div class="field">
+  {% if tipo == 'checkbox' %}
+  <label class="check" style="margin:0"><input id="{{ chave }}" name="{{ chave }}" type="checkbox" value="1" {{ 'checked' if valor }}> {{ rotulo }}</label>
+  {% else %}
+  <label for="{{ chave }}">{{ rotulo }}</label>
+  {% if tipo == 'textarea' %}
+  <textarea id="{{ chave }}" name="{{ chave }}" rows="{{ 8 if chave.startswith('orcamento_processo') else 4 }}">{{ valor }}</textarea>
+  {% else %}
+  <input id="{{ chave }}" name="{{ chave }}" type="{{ tipo }}" value="{{ valor }}">
+  {% endif %}
+  {% endif %}
+  {% if ajuda %}<span class="ajuda">{{ ajuda }}</span>{% endif %}
+</div>

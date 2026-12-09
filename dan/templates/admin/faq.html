@@ -1,0 +1,139 @@
+{% extends 'admin/base.html' %}
+{% block title %}FAQ{% endblock %}
+{% block content %}
+<p class="label">perguntas frequentes</p>
+<h1 class="adm-titulo">FAQ</h1>
+<p class="ajuda mb-2">
+  organize em seções (ex.: "orçamento", "cuidados"). a página aparece no site como
+  <a href="{{ url_for('publico.faq') }}" target="_blank" rel="noopener" style="text-decoration:underline">dúvidas ↗</a>
+  quando houver ao menos uma pergunta. os campos em inglês são opcionais: vazio = mostra o português.
+</p>
+
+{% if not secoes %}
+<section class="card">
+  <p class="vazio">o FAQ ainda está vazio.</p>
+  <form method="post" action="{{ url_for('admin.faq_exemplos') }}">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <button class="btn btn--full btn--sm" type="submit">começar com algumas perguntas de exemplo</button>
+  </form>
+</section>
+{% endif %}
+
+{% for s in secoes %}
+<section class="card" id="secao-{{ s.id }}">
+  <form method="post" action="{{ url_for('admin.faq_secao', id=s.id) }}">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <div class="linha-campos">
+      <div class="field">
+        <label for="st-{{ s.id }}">seção</label>
+        <input id="st-{{ s.id }}" name="titulo" value="{{ s.titulo }}" maxlength="160" required>
+      </div>
+      <div class="field">
+        <label for="ste-{{ s.id }}">seção (inglês)</label>
+        <input id="ste-{{ s.id }}" name="titulo_en" value="{{ s.titulo_en or '' }}" maxlength="160">
+      </div>
+    </div>
+    <div class="mini-acoes mb-2">
+      <button name="acao" value="salvar" type="submit">salvar seção</button>
+      <button name="acao" value="subir" type="submit" title="mover seção para cima" {{ 'disabled' if loop.first }}>↑</button>
+      <button name="acao" value="descer" type="submit" title="mover seção para baixo" {{ 'disabled' if loop.last }}>↓</button>
+      <button name="acao" value="excluir" type="submit" class="perigo"
+              data-confirmar="Excluir a seção &quot;{{ s.titulo }}&quot; e as {{ s.perguntas|length }} pergunta(s) dela?">excluir seção</button>
+    </div>
+  </form>
+
+  {% for q in s.perguntas %}
+  <details class="faq-item" id="pergunta-{{ q.id }}">
+    <summary>{{ q.pergunta }}{% if not q.pergunta_en %} <span class="ajuda" style="display:inline; margin:0">· sem inglês</span>{% endif %}</summary>
+    <form method="post" action="{{ url_for('admin.faq_pergunta', id=q.id) }}">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <div class="field">
+        <label for="qp-{{ q.id }}">pergunta</label>
+        <input id="qp-{{ q.id }}" name="pergunta" value="{{ q.pergunta }}" maxlength="300" required>
+      </div>
+      <div class="field">
+        <label for="qr-{{ q.id }}">resposta</label>
+        <textarea id="qr-{{ q.id }}" name="resposta" rows="4" maxlength="5000" required>{{ q.resposta }}</textarea>
+      </div>
+      <div class="en-bloco">
+        <div class="field">
+          <label for="qpe-{{ q.id }}">pergunta (inglês)</label>
+          <input id="qpe-{{ q.id }}" name="pergunta_en" value="{{ q.pergunta_en or '' }}" maxlength="300">
+        </div>
+        <div class="field">
+          <label for="qre-{{ q.id }}">resposta (inglês)</label>
+          <textarea id="qre-{{ q.id }}" name="resposta_en" rows="3" maxlength="5000">{{ q.resposta_en or '' }}</textarea>
+        </div>
+      </div>
+      {% if secoes|length > 1 %}
+      <div class="field">
+        <label for="qs-{{ q.id }}">seção</label>
+        <select id="qs-{{ q.id }}" name="secao_id">
+          {% for outra in secoes %}<option value="{{ outra.id }}" {{ 'selected' if outra.id == s.id }}>{{ outra.titulo }}</option>{% endfor %}
+        </select>
+      </div>
+      {% endif %}
+      <div class="mini-acoes">
+        <button name="acao" value="salvar" type="submit">salvar</button>
+        <button name="acao" value="subir" type="submit" title="mover para cima" {{ 'disabled' if loop.first }}>↑</button>
+        <button name="acao" value="descer" type="submit" title="mover para baixo" {{ 'disabled' if loop.last }}>↓</button>
+        <button name="acao" value="excluir" type="submit" class="perigo"
+                data-confirmar="Excluir esta pergunta?">excluir</button>
+      </div>
+    </form>
+  </details>
+  {% else %}
+  <p class="vazio">nenhuma pergunta nesta seção.</p>
+  {% endfor %}
+
+  <details class="faq-item mt-2">
+    <summary>adicionar pergunta</summary>
+    <form method="post" action="{{ url_for('admin.faq_pergunta_criar') }}">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="secao_id" value="{{ s.id }}">
+      <div class="field">
+        <label for="np-{{ s.id }}">pergunta</label>
+        <input id="np-{{ s.id }}" name="pergunta" maxlength="300" required>
+      </div>
+      <div class="field">
+        <label for="nr-{{ s.id }}">resposta</label>
+        <textarea id="nr-{{ s.id }}" name="resposta" rows="4" maxlength="5000" required></textarea>
+      </div>
+      <div class="en-bloco">
+        <div class="field">
+          <label for="npe-{{ s.id }}">pergunta (inglês)</label>
+          <input id="npe-{{ s.id }}" name="pergunta_en" maxlength="300">
+        </div>
+        <div class="field">
+          <label for="nre-{{ s.id }}">resposta (inglês)</label>
+          <textarea id="nre-{{ s.id }}" name="resposta_en" rows="3" maxlength="5000"></textarea>
+        </div>
+      </div>
+      <button class="btn btn--full btn--sm" type="submit">adicionar</button>
+    </form>
+  </details>
+</section>
+{% endfor %}
+
+<section class="card">
+  <h2>nova seção</h2>
+  <form method="post" action="{{ url_for('admin.faq_secao_criar') }}">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <div class="linha-campos">
+      <div class="field">
+        <label for="ns">título</label>
+        <input id="ns" name="titulo" maxlength="160" required placeholder="ex.: cuidados">
+      </div>
+      <div class="field">
+        <label for="nse">título (inglês)</label>
+        <input id="nse" name="titulo_en" maxlength="160" placeholder="ex.: aftercare">
+      </div>
+    </div>
+    <button class="btn btn--full btn--sm" type="submit">criar seção</button>
+  </form>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/admin-faq.js') }}" defer></script>
+{% endblock %}

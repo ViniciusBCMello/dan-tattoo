@@ -1,0 +1,92 @@
+{% extends 'admin/base.html' %}
+{% block title %}galeria{% endblock %}
+{% block content %}
+<p class="label">portfólio</p>
+<h1 class="adm-titulo">galeria</h1>
+
+<section class="card">
+  <h2>adicionar fotos</h2>
+  <form method="post" action="{{ url_for('admin.galeria_enviar') }}" enctype="multipart/form-data" id="form-upload">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+
+    <label class="dropzone" id="dropzone">
+      <input type="file" name="fotos" id="fotos" accept="image/jpeg,image/png,image/webp" multiple>
+      <span id="drop-texto">toque para escolher fotos, ou arraste aqui</span>
+      <span class="ajuda">JPG, PNG ou WEBP · várias de uma vez · até 10 MB cada, 40 MB por envio</span>
+      <div class="previews" id="previews"></div>
+    </label>
+
+    <div class="linha-campos mt-2">
+      <div class="field">
+        <label for="categoria">categoria</label>
+        <select id="categoria" name="categoria" required>
+          <option value="">selecione</option>
+          {% for c in categorias %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+        </select>
+        <span class="ajuda">edite a lista em <a href="{{ url_for('admin.estudio') }}" style="text-decoration:underline">estúdio</a></span>
+      </div>
+      <div class="field">
+        <label for="titulo">título (opcional)</label>
+        <input id="titulo" name="titulo" maxlength="120" placeholder="ex.: andorinhas">
+      </div>
+    </div>
+    <label class="check"><input type="checkbox" name="destaque" value="1"> mostrar em destaque na página inicial</label>
+    <button class="btn btn--full" type="submit" id="btn-publicar" disabled>publicar na galeria</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>{{ fotos|length }} fotos · a ordem aqui é a ordem no site · ★ = destaque no início</h2>
+  <p class="ajuda mb-2">o olho esconde a foto da galeria do site. uma foto oculta que está com ★ continua aparecendo no início.</p>
+  <div class="grid-fotos">
+    {% for t in fotos %}
+    <div class="foto {{ 'oculta' if not t.visivel }}" id="foto-{{ t.id }}">
+      <div class="foto-img">
+        <img src="{{ midia(t.imagem) }}" alt="{{ t.titulo or t.categoria }}" loading="lazy">
+        <form method="post" action="{{ url_for('admin.galeria_editar', id=t.id) }}" class="js-visivel">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <input type="hidden" name="acao" value="visivel">
+          <button class="foto-olho" type="submit" aria-pressed="{{ 'false' if t.visivel else 'true' }}"
+                  title="{{ 'ocultar da galeria' if t.visivel else 'mostrar na galeria' }}">
+            <svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="risco" d="M3 3l18 18" {{ 'hidden' if t.visivel }}/></svg>
+            <span>{{ 'visível' if t.visivel else 'oculta' }}</span>
+          </button>
+        </form>
+        <form method="post" action="{{ url_for('admin.galeria_editar', id=t.id) }}" class="js-destaque">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <input type="hidden" name="acao" value="destaque">
+          <button class="foto-estrela {{ 'on' if t.destaque }}" type="submit"
+                  title="{{ 'tirar do destaque' if t.destaque else 'destacar no início' }}"
+                  aria-pressed="{{ 'true' if t.destaque else 'false' }}">
+            <svg viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>
+          </button>
+        </form>
+      </div>
+      <div class="foto-corpo">
+        <p class="foto-aviso">{% if not t.visivel %}{{ 'só no início (★)' if t.destaque else 'fora do site' }}{% endif %}</p>
+        <form method="post" action="{{ url_for('admin.galeria_editar', id=t.id) }}">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <input name="titulo" value="{{ t.titulo or '' }}" placeholder="título" maxlength="120" aria-label="título">
+          <select name="categoria" aria-label="categoria">
+            {% for c in categorias %}<option value="{{ c }}" {{ 'selected' if c == t.categoria }}>{{ c }}</option>{% endfor %}
+          </select>
+          <div class="foto-acoes">
+            <button name="acao" value="salvar" type="submit">salvar</button>
+            <button name="acao" value="subir" type="submit" title="mover para antes" {{ 'disabled' if loop.first }}>↑</button>
+            <button name="acao" value="descer" type="submit" title="mover para depois" {{ 'disabled' if loop.last }}>↓</button>
+            <button name="acao" value="excluir" type="submit" class="perigo"
+                    data-confirmar="Remover esta foto da galeria?">✕</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    {% else %}
+    <p class="vazio">nenhuma foto ainda.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/admin-galeria.js') }}" defer></script>
+{% endblock %}

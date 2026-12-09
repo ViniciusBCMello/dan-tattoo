@@ -1,0 +1,38 @@
+{% extends 'admin/base.html' %}
+{% block title %}orçamentos{% endblock %}
+{% block content %}
+<p class="label">pedidos</p>
+<h1 class="adm-titulo">orçamentos</h1>
+
+<nav class="pilulas">
+  <a href="{{ url_for('admin.orcamentos') }}" class="{{ 'on' if status_ativo == 'todos' }}">todos · {{ contagem.todos }}</a>
+  {% for chave, nome in STATUS %}
+  <a href="{{ url_for('admin.orcamentos', status=chave) }}" class="{{ 'on' if status_ativo == chave }}">
+    {{ nome }} · {{ contagem.get(chave, 0) }}
+  </a>
+  {% endfor %}
+</nav>
+
+<section class="card">
+  <div class="lista">
+    {% for o in pedidos %}
+    <a href="{{ url_for('admin.orcamento_ver', id=o.id) }}">
+      {% if o.referencia %}
+      <img src="{{ url_for('admin.referencia', caminho=o.referencia) }}" alt=""
+           style="width:44px;height:44px;object-fit:cover;border-radius:6px;" loading="lazy">
+      {% else %}
+      <div style="width:44px;height:44px;border-radius:6px;background:var(--mist);flex-shrink:0;"></div>
+      {% endif %}
+      <div class="principal">
+        <p>#{{ o.id }} · {{ o.nome }}{% if o.idioma == 'en' %} <span class="badge badge--analise">EN</span>{% endif %}</p>
+        <small>{{ o.regiao }} · {{ o.estilo }} · {{ o.tamanho }} · {{ o.criado_em | hora_local('%d/%m/%Y') }}
+          · {{ 'whatsapp' if o.whatsapp }}{{ ' + ' if o.whatsapp and o.email }}{{ 'e-mail' if o.email }}{% if o.respostas %} · respondido{% endif %}</small>
+      </div>
+      <span class="badge badge--{{ o.status }}">{{ STATUS_NOMES.get(o.status, o.status) }}</span>
+    </a>
+    {% else %}
+    <p class="vazio">nenhum pedido {{ 'com este status' if status_ativo != 'todos' else 'ainda' }}.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

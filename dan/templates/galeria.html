@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('galeria') }} — dan.{% endblock %}
+
+{% block content %}
+
+<!-- ── header da página ── -->
+<div style="
+  padding: 2rem 1.75rem 1.25rem;
+  border-bottom: 0.5px solid var(--mist);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+">
+  <div>
+    <p class="label" style="margin-bottom: 0.4rem;">{{ _('portfólio') }}</p>
+    <h1 class="display" style="font-size: 2rem;">{{ _('galeria') }}</h1>
+  </div>
+  <p style="font-size: 0.7rem; color: var(--light);">
+    {{ tattoos|length }} {{ _('trabalhos') }}
+  </p>
+</div>
+
+
+<!-- ── filtros ── -->
+<div style="
+  padding: 1rem 1.75rem;
+  border-bottom: 0.5px solid var(--mist);
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+">
+  <button
+    class="filtro-btn {% if categoria_ativa == 'todas' %}ativo{% endif %}"
+    data-cat="todas"
+    style="
+      font-size: 0.6rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      padding: 0.4rem 1rem;
+      border: 0.5px solid var(--stone);
+      color: var(--mid);
+      background: transparent;
+      cursor: pointer;
+      border-radius: 20px;
+      transition: all var(--ease);
+    "
+  >{{ _('todas') }}</button>
+
+  {% for cat in categorias %}
+  <button
+    class="filtro-btn {% if categoria_ativa == cat %}ativo{% endif %}"
+    data-cat="{{ cat }}"
+    style="
+      font-size: 0.6rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      padding: 0.4rem 1rem;
+      border: 0.5px solid var(--stone);
+      color: var(--mid);
+      background: transparent;
+      cursor: pointer;
+      border-radius: 20px;
+      transition: all var(--ease);
+    "
+  >{{ cat }}</button>
+  {% endfor %}
+</div>
+
+
+<!-- ── grid ── -->
+<div class="gallery-grid" id="gallery-grid">
+  {% for t in tattoos %}
+  <div
+    class="gallery-item fade-up"
+    style="animation-delay: {{ loop.index0 * 0.03 }}s"
+    data-cat="{{ t.categoria }}"
+  >
+    <img
+      src="{{ midia(t.imagem) }}"
+      alt="{{ t.titulo or t.categoria }}"
+      loading="lazy"
+    >
+  </div>
+  {% else %}
+  <div style="
+    grid-column: 1 / -1;
+    padding: 4rem 1.75rem;
+    text-align: center;
+  ">
+    <p style="font-size: 0.8rem; color: var(--light); letter-spacing: 0.1em;">
+      {{ _('nenhum trabalho ainda') }}
+    </p>
+  </div>
+  {% endfor %}
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+<style>
+  .filtro-btn.ativo {
+    border-color: var(--black);
+    color: var(--black);
+  }
+</style>
+
+<script src="{{ url_for('static', filename='js/galeria.js') }}" defer></script>
+{% endblock %}

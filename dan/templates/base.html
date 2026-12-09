@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="{{ IDIOMAS[idioma_atual()].html }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>{% block title %}dan.{% endblock %}</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+  {% block head %}{% endblock %}
+
+  <style>
+    body {
+      padding-top: var(--header-h);
+      padding-bottom: var(--nav-h);
+    }
+
+    /* ── header ── */
+    .site-header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--header-h);
+      background: var(--white);
+      border-bottom: 0.5px solid var(--mist);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    .site-logo {
+      font-family: var(--font-display);
+      font-weight: 300;
+      font-size: 1.6rem;
+      letter-spacing: 0.3em;
+      color: var(--black);
+    }
+    .site-logo span { color: var(--earth); }
+
+    /* nav desktop — oculta no mobile */
+    .desktop-nav { display: none; }
+
+    /* seletor de idioma (bandeiras) — canto direito do header */
+    .idiomas {
+      position: absolute; right: 1rem; top: 50%; transform: translateY(-50%);
+      display: flex; gap: 0.5rem; align-items: center;
+    }
+    .idiomas a {
+      display: flex; padding: 3px; border-radius: 3px;
+      opacity: 0.4; filter: grayscale(0.6);
+      transition: opacity var(--ease), filter var(--ease);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .idiomas a:hover, .idiomas a.on { opacity: 1; filter: none; }
+    .idiomas a.on { box-shadow: 0 0 0 0.5px var(--stone); }
+    .idiomas img { width: 22px; height: 15px; border-radius: 2px; display: block; }
+
+    /* ── bottom nav (mobile) ── */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: var(--nav-h);
+      background: var(--white);
+      border-top: 0.5px solid var(--mist);
+      display: flex;
+      z-index: 100;
+    }
+
+    .nav-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: var(--light);
+      font-size: 0.55rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      transition: color var(--ease);
+      -webkit-tap-highlight-color: transparent;
+      cursor: pointer;
+    }
+    .nav-item svg {
+      width: 20px; height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .nav-item.active,
+    .nav-item:hover { color: var(--black); }
+
+    /* ── desktop (≥ 640px) ── */
+    @media (min-width: 640px) {
+      body { padding-bottom: 0; }
+      .bottom-nav { display: none; }
+
+      .site-header {
+        justify-content: space-between;
+        padding: 0 2.5rem;
+      }
+
+      .header-dir { display: flex; align-items: center; gap: 2.5rem; }
+      .idiomas { position: static; transform: none; }
+
+      .desktop-nav {
+        display: flex;
+        gap: 2.5rem;
+        align-items: center;
+      }
+      .desktop-nav a {
+        font-size: 0.62rem;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--light);
+        transition: color var(--ease);
+      }
+      .desktop-nav a:hover,
+      .desktop-nav a.active { color: var(--black); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── header ── -->
+  <header class="site-header">
+    <a href="{{ url_for('publico.index') }}" class="site-logo">dan<span>.</span></a>
+
+    <div class="header-dir">
+    <nav class="desktop-nav">
+      <a href="{{ url_for('publico.index') }}"
+         class="{% if request.endpoint == 'publico.index' %}active{% endif %}">{{ _('início') }}</a>
+      <a href="{{ url_for('publico.galeria') }}"
+         class="{% if request.endpoint == 'publico.galeria' %}active{% endif %}">{{ _('galeria') }}</a>
+      <a href="{{ url_for('publico.inspiracoes') }}"
+         class="{% if request.endpoint == 'publico.inspiracoes' %}active{% endif %}">{{ _('inspirações') }}</a>
+      {% if tem_faq %}
+      <a href="{{ url_for('publico.faq') }}"
+         class="{% if request.endpoint == 'publico.faq' %}active{% endif %}">{{ _('dúvidas') }}</a>
+      {% endif %}
+      <a href="{{ url_for('orcamento.formulario') }}"
+         class="{% if request.endpoint == 'orcamento.formulario' %}active{% endif %}">{{ _('orçamento') }}</a>
+    </nav>
+
+    <!-- seletor de idioma -->
+    <nav class="idiomas" aria-label="{{ _('idioma') }}">
+      {% for codigo, info in IDIOMAS.items() %}
+      <a href="{{ url_for('idioma.trocar', codigo=codigo, next=request.full_path if request.query_string else request.path) }}"
+         class="{{ 'on' if codigo == idioma_atual() }}" hreflang="{{ info.html }}" lang="{{ info.html }}"
+         title="{{ info.nome }}" aria-label="{{ info.nome }}"
+         {% if codigo == idioma_atual() %}aria-current="true"{% endif %}>
+        <img src="{{ url_for('static', filename=info.bandeira) }}" alt="" width="22" height="15">
+      </a>
+      {% endfor %}
+    </nav>
+    </div>
+  </header>
+
+  <!-- ── flash messages ── -->
+  {% with msgs = get_flashed_messages() %}
+    {% if msgs %}
+      <div class="container mt-2">
+        {% for m in msgs %}
+          <div class="flash">{{ m }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <!-- ── conteúdo da página ── -->
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- ── bottom nav (mobile) ── -->
+  <nav class="bottom-nav">
+
+    <a href="{{ url_for('publico.index') }}"
+       class="nav-item {% if request.endpoint == 'publico.index' %}active{% endif %}">
+      <svg viewBox="0 0 24 24">
+        <path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/>
+        <path d="M9 21V12h6v9"/>
+      </svg>
+      {{ _('início') }}
+    </a>
+
+    <a href="{{ url_for('publico.galeria') }}"
+       class="nav-item {% if request.endpoint == 'publico.galeria' %}active{% endif %}">
+      <svg viewBox="0 0 24 24">
+        <rect x="3" y="3" width="8" height="8" rx="1"/>
+        <rect x="13" y="3" width="8" height="8" rx="1"/>
+        <rect x="3" y="13" width="8" height="8" rx="1"/>
+        <rect x="13" y="13" width="8" height="8" rx="1"/>
+      </svg>
+      {{ _('galeria') }}
+    </a>
+
+    <a href="{{ url_for('orcamento.formulario') }}"
+       class="nav-item {% if request.endpoint == 'orcamento.formulario' %}active{% endif %}">
+      <svg viewBox="0 0 24 24">
+        <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
+      </svg>
+      {{ _('orçamento') }}
+    </a>
+
+    <a href="{{ url_for('publico.inspiracoes') }}"
+       class="nav-item {% if request.endpoint == 'publico.inspiracoes' %}active{% endif %}">
+      <svg viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="5"/>
+        <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+      </svg>
+      {{ _('inspirações') }}
+    </a>
+
+    {% if tem_faq %}
+    <a href="{{ url_for('publico.faq') }}"
+       class="nav-item {% if request.endpoint == 'publico.faq' %}active{% endif %}">
+      <svg viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9"/>
+        <path d="M9.5 9.5a2.5 2.5 0 114 2c-.9.6-1.5 1.1-1.5 2.2"/>
+        <path d="M12 17h.01"/>
+      </svg>
+      {{ _('dúvidas') }}
+    </a>
+    {% endif %}
+
+  </nav>
+
+  <!-- ── modal de imagem ── -->
+<!-- ── modal de imagem ── -->
+<div class="modal" id="img-modal">
+
+  <button class="modal-close" id="modal-close">
+    <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+  </button>
+
+  <button id="modal-prev" style="
+    position: absolute; left: 1.25rem; top: 50%;
+    transform: translateY(-50%);
+    background: none; border: none;
+    cursor: pointer; padding: 0.5rem;
+    transition: opacity var(--ease);
+  ">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none"
+         stroke="var(--white)" stroke-width="1.2" stroke-linecap="round">
+      <path d="M15 18l-6-6 6-6"/>
+    </svg>
+  </button>
+
+  <img id="modal-img" src="" alt="" style="transition: opacity 0.1s ease;">
+
+  <button id="modal-next" style="
+    position: absolute; right: 1.25rem; top: 50%;
+    transform: translateY(-50%);
+    background: none; border: none;
+    cursor: pointer; padding: 0.5rem;
+    transition: opacity var(--ease);
+  ">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none"
+         stroke="var(--white)" stroke-width="1.2" stroke-linecap="round">
+      <path d="M9 18l6-6-6-6"/>
+    </svg>
+  </button>
+
+</div>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

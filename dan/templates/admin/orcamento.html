@@ -1,0 +1,126 @@
+{% extends 'admin/base.html' %}
+{% block title %}pedido #{{ p.id }}{% endblock %}
+{% block content %}
+<a class="adm-link-mini" href="{{ url_for('admin.orcamentos') }}">← orçamentos</a>
+<h1 class="adm-titulo">#{{ p.id }} · {{ p.nome }}</h1>
+
+<div class="duas-col">
+  <div>
+    <section class="card">
+      <h2>pedido</h2>
+      <dl class="dados">
+        <dt>recebido</dt><dd>{{ p.criado_em | hora_local }}</dd>
+        <dt>whatsapp</dt><dd>{{ p.whatsapp or '—' }}</dd>
+        <dt>e-mail</dt><dd>{% if p.email %}<a href="mailto:{{ p.email }}" style="text-decoration:underline">{{ p.email }}</a>{% else %}—{% endif %}</dd>
+        <dt>idioma</dt><dd>{% if p.idioma == 'en' %}<span class="badge badge--analise">EN</span> usou o site em inglês — responda em inglês{% else %}português{% endif %}</dd>
+        <dt>região</dt><dd>{{ p.regiao }}</dd>
+        <dt>estilo</dt><dd>{{ p.estilo }}</dd>
+        <dt>tamanho</dt><dd>{{ p.tamanho }}</dd>
+      </dl>
+      <p class="label mt-3 mb-1">ideia</p>
+      <p class="descricao">{{ p.descricao }}</p>
+      {% if link_cliente %}
+      <a class="btn btn--full btn--sm mt-3" href="{{ link_cliente }}" target="_blank" rel="noopener">
+        abrir conversa no whatsapp
+      </a>
+      {% endif %}
+    </section>
+
+    <section class="card" id="responder">
+      <h2>responder ao cliente</h2>
+      {% if p.idioma == 'en' %}<p class="aviso-box">o cliente usou o site em <b>inglês</b> — responda em inglês.</p>{% endif %}
+      <form method="post" action="{{ url_for('admin.orcamento_responder', id=p.id) }}" id="form-resposta">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <div class="field">
+          <label for="texto">mensagem</label>
+          <textarea id="texto" name="texto" rows="7" maxlength="5000" required>{{ saudacao }}
+
+</textarea>
+        </div>
+        <div class="resp-canais">
+          {% if p.whatsapp %}
+          <button class="btn btn--earth" type="submit" name="canal" value="whatsapp" data-wa>
+            abrir no whatsapp
+          </button>
+          {% endif %}
+          {% if p.email %}
+          <button class="btn" type="submit" name="canal" value="email"
+                  {% if not email_pronto %}disabled title="o envio de e-mail não está configurado no servidor"{% endif %}
+                  data-confirmar="Enviar esta mensagem por e-mail para {{ p.email }}?">
+            enviar por e-mail
+          </button>
+          {% endif %}
+        </div>
+        {% if p.email and not email_pronto %}
+        <span class="ajuda">o envio de e-mail ainda não está configurado — veja <a href="{{ url_for('admin.estudio') }}#email" style="text-decoration:underline">estúdio → e-mail</a>.</span>
+        {% endif %}
+        <span class="ajuda">o whatsapp abre a conversa com a mensagem pronta — é só tocar em enviar. o e-mail é enviado pelo site, com resposta para o e-mail do estúdio.</span>
+      </form>
+    </section>
+
+    {% if p.respostas %}
+    <section class="card" id="historico">
+      <h2>histórico de respostas</h2>
+      <ul class="historico">
+        {% for r in p.respostas | reverse %}
+        <li>
+          <p class="meta">
+            {{ r.criado_em | hora_local }} ·
+            {% if r.canal == 'email' %}
+              e-mail {% if r.enviado %}enviado{% else %}<span class="falhou">não enviado — {{ r.erro }}</span>{% endif %}
+            {% else %}
+              whatsapp · <a href="{{ link_resposta(p, r.texto) }}" target="_blank" rel="noopener" style="text-decoration:underline">abrir no whatsapp</a>
+            {% endif %}
+          </p>
+          <p class="texto">{{ r.texto }}</p>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+
+    <section class="card">
+      <h2>imagem de referência</h2>
+      {% if p.referencia %}
+      <a href="{{ url_for('admin.referencia', caminho=p.referencia) }}" target="_blank" rel="noopener">
+        <img class="ref-img" src="{{ url_for('admin.referencia', caminho=p.referencia) }}" alt="referência enviada pelo cliente">
+      </a>
+      {% else %}
+      <p class="vazio">o cliente não enviou imagem.</p>
+      {% endif %}
+    </section>
+  </div>
+
+  <div>
+    <section class="card">
+      <h2>andamento</h2>
+      <form method="post">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <div class="field">
+          <label for="status">status</label>
+          <select id="status" name="status">
+            {% for chave, nome in STATUS %}
+            <option value="{{ chave }}" {{ 'selected' if p.status == chave }}>{{ nome }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label for="nota_interna">nota interna <span class="ajuda" style="display:inline">· só você vê</span></label>
+          <textarea id="nota_interna" name="nota_interna" rows="5"
+                    placeholder="valor combinado, data sugerida, observações...">{{ p.nota_interna or '' }}</textarea>
+        </div>
+        <button class="btn btn--full" type="submit">salvar</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>excluir</h2>
+      <form method="post" action="{{ url_for('admin.orcamento_excluir', id=p.id) }}"
+            data-confirmar="Excluir o pedido #{{ p.id }} e a imagem de referência? Isso não pode ser desfeito.">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <button class="btn btn--full btn--sm btn--perigo" type="submit">excluir pedido</button>
+      </form>
+    </section>
+  </div>
+</div>
+{% endblock %}
