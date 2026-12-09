@@ -53,6 +53,12 @@ def create_app(ambiente=None, **sobrescrever):
     def hora_local(dt, formato='%d/%m/%Y %H:%M'):
         return para_local(dt, app.config['FUSO']).strftime(formato) if dt else ''
     app.add_template_global(publico.midia, 'midia')
+
+    if config.NA_VERCEL or app.config.get('CAMINHO_ORIGINAL'):
+        # na Vercel o rewrite manda tudo para uma função só; devolve ao Flask o endereço
+        # que o visitante abriu. Fica aqui porque a Vercel pode usar app.py como entrada.
+        from .vercel import CaminhoOriginal
+        app.wsgi_app = CaminhoOriginal(app.wsgi_app)
     return app
 
 

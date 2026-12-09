@@ -283,3 +283,16 @@ def test_cache_da_cdn_so_sem_parametros(via_vercel):
     sujo = via_vercel.get('/api/index?__caminho=/static/css/base.css&x=1')
     assert 's-maxage' not in sujo.headers.get('Cache-Control', '')
     sujo.close()
+
+
+def test_create_app_instala_o_middleware_na_vercel(tmp_path):
+    # a Vercel pode usar app.py (e não api/index.py) como entrada: a correção vem de create_app
+    app = create_app('teste', UPLOAD_DIR=str(tmp_path), CAMINHO_ORIGINAL=True)
+    r = app.test_client().get('/api/index?__caminho=/robots.txt')
+    assert r.status_code == 200 and 'Disallow: /admin' in r.get_data(as_text=True)
+
+
+def test_entradas_usam_create_app():
+    raiz = pathlib.Path(__file__).parent.parent
+    for nome in ('app.py', 'wsgi.py', 'api/index.py'):
+        assert 'create_app()' in (raiz / nome).read_text(encoding='utf-8')

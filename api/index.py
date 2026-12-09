@@ -2,7 +2,7 @@
 
 O vercel.json reescreve qualquer endereço para /api/index?__caminho=<endereço original>.
 Sem isso, o Flask receberia sempre "/api/index" e responderia 404 para tudo.
-dan.vercel.CaminhoOriginal devolve ao Flask o caminho que o visitante abriu.
+dan.vercel.CaminhoOriginal (instalado em create_app) devolve ao Flask o caminho original.
 """
 import os
 import sys
@@ -11,7 +11,5 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from dan import create_app  # noqa: E402
-from dan.vercel import CaminhoOriginal  # noqa: E402
 
-app = create_app()
-app.wsgi_app = CaminhoOriginal(app.wsgi_app)
+app = create_app()  # na Vercel, create_app já instala dan.vercel.CaminhoOriginal
