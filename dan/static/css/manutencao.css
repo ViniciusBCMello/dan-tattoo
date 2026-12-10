@@ -1,0 +1,62 @@
+/* tela de manutenção ("nova coleção") — modelo A aprovado */
+body.manut { min-height: 100dvh; background: var(--white); }
+
+.manut-centro {
+  min-height: 100dvh;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center;
+  padding: 3.5rem 1.5rem 2.5rem;
+}
+
+.manut-logo { font-family: var(--font-display); font-size: 1.6rem; letter-spacing: 0.35em; font-weight: 400; padding-left: 0.35em; }
+.manut-logo span { color: var(--earth); }
+.manut-linha { width: 28px; height: 0.5px; background: var(--earth); margin: 1.4rem auto; }
+.manut-label { font-size: 0.58rem; letter-spacing: 0.24em; text-transform: uppercase; color: var(--light); font-weight: 400; margin-bottom: 0.9rem; }
+
+.manut-titulo { font-family: var(--font-display); font-weight: 300; font-size: 2.2rem; line-height: 1.1; color: var(--black); }
+/* o destaque *...* do título fica em itálico na cor do texto, como no modelo */
+.manut-titulo em { color: var(--black) !important; font-style: italic; }
+
+.manut-texto { font-size: 0.82rem; color: var(--mid); line-height: 1.8; max-width: 26rem; }
+.manut-texto em { font-style: italic; }
+
+.manut-data { font-family: var(--font-display); font-size: 1.1rem; letter-spacing: 0.14em; color: var(--ink); margin-bottom: 0.9rem; }
+.manut-data em { color: var(--earth2); }
+
+.manut-contador { display: flex; align-items: center; justify-content: center; gap: 0.3rem; }
+.manut-caixa { width: 54px; padding: 0.55rem 0 0.45rem; border: 0.5px solid var(--stone); border-radius: var(--radius); background: var(--pearl); }
+.manut-caixa b { display: block; font-family: var(--font-display); font-weight: 300; font-size: 1.75rem; line-height: 1; color: var(--black); font-variant-numeric: tabular-nums; }
+.manut-caixa small { display: block; margin-top: 0.35rem; font-size: 0.48rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--light); }
+.manut-sep { font-family: var(--font-display); color: var(--earth); font-size: 1.1rem; margin-top: -0.9rem; }
+.manut-ornato { width: 14px; height: 0.5px; background: var(--earth); position: relative; }
+.manut-ornato::after {
+  content: ''; position: absolute; top: -2.5px; width: 5px; height: 5px;
+  border: 0.5px solid var(--earth); background: var(--white); transform: rotate(45deg);
+}
+.manut-ornato.esq::after { left: -3px; }
+.manut-ornato.dir::after { right: -3px; }
+
+.manut-rodape { margin-top: 2.2rem; }
+.manut-link { font-size: 0.6rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink); border-bottom: 0.5px solid var(--earth); padding-bottom: 2px; }
+
+.manut-idiomas { position: fixed; top: 0.9rem; right: 1rem; display: flex; gap: 0.5rem; }
+.manut-idiomas a { display: flex; padding: 3px; border-radius: 3px; opacity: 0.4; filter: grayscale(0.6); transition: opacity var(--ease), filter var(--ease); }
+.manut-idiomas a:hover, .manut-idiomas a.on { opacity: 1; filter: none; }
+.manut-idiomas a.on { box-shadow: 0 0 0 0.5px var(--stone); }
+.manut-idiomas img { width: 22px; height: 15px; border-radius: 2px; display: block; }
+
+.manut-previa {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+  background: var(--black); color: var(--white); text-align: center;
+  font-size: 0.6rem; letter-spacing: 0.14em; text-transform: uppercase; padding: 0.55rem 0.8rem;
+}
+.manut-previa a { color: var(--earth); border-bottom: 0.5px solid var(--earth); }
+.manut-previa ~ .manut-idiomas { top: 2.6rem; }
+
+[hidden] { display: none !important; }
+
+@media (min-width: 700px) {
+  .manut-titulo { font-size: 2.8rem; }
+  .manut-caixa { width: 64px; }
+  .manut-caixa b { font-size: 2.1rem; }
+}

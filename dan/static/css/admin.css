@@ -190,3 +190,7 @@ body.adm { background: var(--pearl); padding-top: var(--header-h); }
 .mini-acoes .perigo:hover { border-color: #c98b8b; color: #991b1b; }
 .en-bloco { border-left: 2px solid var(--mist); padding-left: 0.75rem; margin-top: 0.25rem; }
 .foto-olho .risco[hidden] { display: none; }
+
+/* aviso de manutenção no topo do admin */
+.adm-manut { font-size: 0.55rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--white);
+  background: var(--earth2); border-radius: 20px; padding: 0.3rem 0.65rem; margin-left: 0.6rem; white-space: nowrap; }

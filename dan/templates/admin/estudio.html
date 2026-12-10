@@ -25,6 +25,33 @@
   </section>
 </form>
 
+<section class="card mt-2" id="manutencao">
+  <h2>manutenção</h2>
+  <p class="ajuda" style="margin-bottom:1rem;">mostra a tela "nova coleção" para os visitantes enquanto você troca fotos e textos.
+    você, logado, continua vendo o site normal (com uma faixa no topo avisando).</p>
+  {% if manut.ativa %}
+  <div class="aviso-box"><b>o site está em manutenção para os visitantes</b>{% if manut_desde %} desde {{ manut_desde | hora_local }}{% endif %}.
+    {% if manut.ate %}volta prevista: {{ manut.ate | hora_local }}{% if manut.auto %} (desliga sozinho){% endif %}.{% endif %}</div>
+  {% endif %}
+  <form method="post" action="{{ url_for('admin.manutencao_config') }}">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    {% set ajudas_manut = {
+      'manutencao_ate': 'horário de Brasília. em branco = a tela aparece sem cronômetro.',
+      'manutencao_auto': 'só vale com data. desmarcado: no fim da contagem aparece "é questão de instantes" até você desligar.',
+      'manutencao_titulo': 'use *asteriscos* para o trecho em itálico. vazio = volta ao texto padrão.',
+      'manutencao_texto': 'aparece quando não há data de volta.',
+      'manutencao_titulo_en': 'para quem vê o site em inglês. vazio = usa o título em português.',
+      'manutencao_texto_en': 'vazio = usa o texto em português.',
+    } %}
+    {% for chave, (rotulo, _p, tipo) in campos_manut.items() %}
+      {% set valor = valores[chave] %}{% set ajuda = ajudas_manut.get(chave) %}
+      {% include 'admin/_campo.html' %}
+    {% endfor %}
+    <button class="btn btn--full" type="submit">salvar</button>
+  </form>
+  <a class="btn btn--full btn--sm mt-2" href="{{ url_for('admin.manutencao_previa') }}" target="_blank" rel="noopener">ver como visitante ↗</a>
+</section>
+
 <section class="card mt-2" id="email">
   <h2>avisos por e-mail</h2>
   {% if smtp_falta %}

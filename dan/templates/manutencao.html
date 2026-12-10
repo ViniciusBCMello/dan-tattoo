@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="{{ IDIOMAS[idioma_atual()].html }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="robots" content="noindex">
+  <title>{{ _('em breve') }} — dan.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/manutencao.css') }}">
+</head>
+<body class="manut">
+  {% set meses = [_('janeiro'), _('fevereiro'), _('março'), _('abril'), _('maio'), _('junho'), _('julho'),
+                  _('agosto'), _('setembro'), _('outubro'), _('novembro'), _('dezembro')] %}
+  {% set vencida = est.ate and not restante %}
+
+  {% if previa %}
+  <p class="manut-previa">prévia — é assim que os visitantes veem o site · <a href="{{ url_for('admin.estudio') }}#manutencao">voltar ao admin</a></p>
+  {% endif %}
+
+  <nav class="manut-idiomas" aria-label="{{ _('idioma') }}">
+    {% for codigo, info in IDIOMAS.items() %}
+    <a href="{{ url_for('idioma.trocar', codigo=codigo, next=request.path) }}"
+       class="{{ 'on' if codigo == idioma_atual() }}" hreflang="{{ info.html }}" lang="{{ info.html }}"
+       title="{{ info.nome }}" aria-label="{{ info.nome }}">
+      <img src="{{ url_for('static', filename=info.bandeira) }}" alt="" width="22" height="15">
+    </a>
+    {% endfor %}
+  </nav>
+
+  <main class="manut-centro">
+    <p class="manut-logo">dan<span>.</span></p>
+    <div class="manut-linha"></div>
+    <p class="manut-label">{{ _('em breve') }}</p>
+    <h1 class="manut-titulo">{{ site.manutencao_titulo | texto_rico }}</h1>
+    <div class="manut-linha"></div>
+
+    {% if est.ate and not vencida %}
+    <div id="contagem" data-restante="{{ alvo_ms }}" data-auto="{{ '1' if est.auto }}">
+      <p class="manut-data">{{ local.day }} · <em>{{ meses[local.month - 1] }}</em> · {{ local.year }}</p>
+      {% set d, resto = (restante // 86400), (restante % 86400) %}
+      <div class="manut-contador" role="timer" aria-live="off">
+        <span class="manut-ornato esq"></span>
+        <div class="manut-caixa"><b data-unidade="d">{{ '%02d' % d }}</b><small>{{ _('dias') }}</small></div>
+        <span class="manut-sep">·</span>
+        <div class="manut-caixa"><b data-unidade="h">{{ '%02d' % (resto // 3600) }}</b><small>{{ _('horas') }}</small></div>
+        <span class="manut-sep">·</span>
+        <div class="manut-caixa"><b data-unidade="m">{{ '%02d' % (resto % 3600 // 60) }}</b><small>{{ _('min') }}</small></div>
+        <span class="manut-sep">·</span>
+        <div class="manut-caixa"><b data-unidade="s">{{ '%02d' % (resto % 60) }}</b><small>{{ _('seg') }}</small></div>
+        <span class="manut-ornato dir"></span>
+      </div>
+    </div>
+    {% endif %}
+
+    {# fim da contagem sem desligamento automático (ou a contagem acabou com a página aberta) #}
+    <div id="instantes" {{ 'hidden' if not vencida }}>
+      <p class="manut-data"><em>{{ _('é questão de instantes') }}</em></p>
+      <p class="manut-texto">{{ _('Os últimos detalhes estão sendo finalizados.') }}</p>
+    </div>
+
+    {% if not est.ate %}
+    <p class="manut-texto">{{ site.manutencao_texto | texto_rico }}</p>
+    {% endif %}
+
+    {% if site.instagram %}
+    <p class="manut-rodape">
+      <a class="manut-link" href="https://instagram.com/{{ site.instagram | replace('@', '') }}" target="_blank" rel="noopener">
+        {{ site.instagram }} {{ _('no instagram') }}</a>
+    </p>
+    {% endif %}
+  </main>
+
+  {% if est.ate and not vencida %}
+  <script src="{{ url_for('static', filename='js/manutencao.js') }}" defer></script>
+  {% endif %}
+</body>
+</html>

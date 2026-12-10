@@ -33,12 +33,14 @@ def create_app(ambiente=None, **sobrescrever):
         return db.session.get(Admin, int(user_id))
 
     from .routes import admin, erros, orcamento, publico, tarefas
+    from .routes import manutencao as modo_manutencao
     from .services import conteudo
 
     app.register_blueprint(publico.bp)
     app.register_blueprint(orcamento.bp)
     app.register_blueprint(admin.bp)
     app.register_blueprint(tarefas.bp)
+    modo_manutencao.init_app(app)
     erros.init_app(app)
     cli.init_app(app)
 

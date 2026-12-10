@@ -122,9 +122,37 @@
       .desktop-nav a:hover,
       .desktop-nav a.active { color: var(--black); }
     }
+
+    /* faixa do admin logado com o site em manutenção */
+    .faixa-manut {
+      position: fixed; top: 0; left: 0; right: 0; height: 30px; z-index: 200;
+      display: flex; align-items: center; justify-content: center; gap: 0.35rem; flex-wrap: nowrap;
+      background: var(--black); color: var(--white);
+      font-size: 0.55rem; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; overflow: hidden;
+    }
+    .faixa-manut a, .faixa-manut button {
+      color: var(--earth); border-bottom: 0.5px solid var(--earth); font: inherit; letter-spacing: inherit;
+      text-transform: inherit; cursor: pointer; padding: 0;
+    }
+    .faixa-manut form { display: inline; }
+    body.com-faixa { padding-top: calc(var(--header-h) + 30px); }
+    body.com-faixa .site-header { top: 30px; }
   </style>
 </head>
-<body>
+<body{% if manutencao_aviso %} class="com-faixa"{% endif %}>
+  {% if manutencao_aviso %}
+  {# só o admin logado vê: o site está fechado para os visitantes #}
+  <div class="faixa-manut">
+    site em manutenção para os visitantes ·
+    <a href="{{ url_for('admin.manutencao_previa') }}">ver como visitante</a> ·
+    <form method="post" action="{{ url_for('admin.manutencao_config') }}">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="acao" value="desligar">
+      <input type="hidden" name="next" value="{{ request.path }}">
+      <button type="submit">desligar</button>
+    </form>
+  </div>
+  {% endif %}
 
   <!-- ── header ── -->
   <header class="site-header">

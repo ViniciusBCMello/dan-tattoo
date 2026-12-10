@@ -68,7 +68,7 @@ CAMPOS_ESTUDIO = {
 
 # campos com versão em inglês ("<chave>_en")
 TRADUZIVEIS = ('hero_subtitulo', 'hero_status', 'frase', 'sobre_titulo', 'sobre_texto', 'horarios',
-               'orcamento_processo')
+               'orcamento_processo', 'manutencao_titulo', 'manutencao_texto')
 
 # avisos por e-mail. O servidor de envio (SMTP) e a senha ficam no .env, nunca aqui.
 CAMPOS_EMAIL = {
@@ -77,13 +77,30 @@ CAMPOS_EMAIL = {
     'email_contato':     ('e-mail para o cliente responder',    '',   'email'),
 }
 
+# modo manutenção (tela "nova coleção"). manutencao_ate = data/hora de volta no fuso do estúdio.
+CAMPOS_MANUTENCAO = {
+    'manutencao_ativa':     ('site em manutenção',                          '',  'checkbox'),
+    'manutencao_ate':       ('data e hora de volta (opcional)',             '',  'datetime-local'),
+    'manutencao_auto':      ('desligar manutenção ao finalizar a contagem', '',  'checkbox'),
+    'manutencao_titulo':    ('título',     'uma nova\ncoleção\n*está chegando*', 'textarea'),
+    'manutencao_texto':     ('texto',      'Estamos selecionando os próximos\ntrabalhos. Volte em alguns dias.',
+                             'textarea'),
+    'manutencao_titulo_en': ('título (inglês)', 'a new\ncollection\n*is on its way*', 'textarea'),
+    'manutencao_texto_en':  ('texto (inglês)',  "We're selecting the next\npieces. Come back in a few days.",
+                             'textarea'),
+}
+# gravado pelo sistema (não aparece no formulário): quando a manutenção foi ligada, em UTC
+INTERNOS = {'manutencao_desde': ''}
+
 # imagens editáveis: "img/..." = arquivo fixo em /static; "site/..." = upload em /media; vazio = sem imagem
 IMAGENS = {
     'hero_imagem':  ('foto do topo (início)', 'img/hero.jpg'),
     'sobre_imagem': ('foto do artista',       ''),
 }
 
-PADROES = {k: v[1] for k, v in {**CAMPOS_CONTEUDO, **CAMPOS_ESTUDIO, **CAMPOS_EMAIL}.items()}
+PADROES = {k: v[1] for k, v in {**CAMPOS_CONTEUDO, **CAMPOS_ESTUDIO, **CAMPOS_EMAIL,
+                                 **CAMPOS_MANUTENCAO}.items()}
+PADROES.update(INTERNOS)
 PADROES.update({k: v[1] for k, v in IMAGENS.items()})
 
 

@@ -6,12 +6,13 @@ from tests.conftest import FETCH, PEDIDO, SENHA, jpg, token
 
 ROTAS_ADMIN_GET = ['/admin/', '/admin/orcamentos', '/admin/orcamentos/1', '/admin/galeria',
                    '/admin/conteudo', '/admin/estudio', '/admin/faq',
-                   '/admin/referencia/orcamentos/' + 'a' * 32 + '.jpg']
+                   '/admin/referencia/orcamentos/' + 'a' * 32 + '.jpg', '/admin/manutencao/previa']
 ROTAS_ADMIN_POST = ['/admin/sair', '/admin/orcamentos/1', '/admin/orcamentos/1/excluir',
                     '/admin/galeria/enviar', '/admin/galeria/1', '/admin/conteudo',
                     '/admin/estudio', '/admin/senha', '/admin/orcamentos/1/responder',
                     '/admin/email', '/admin/email/teste', '/admin/faq/secao', '/admin/faq/secao/1',
-                    '/admin/faq/pergunta', '/admin/faq/pergunta/1', '/admin/faq/exemplos']
+                    '/admin/faq/pergunta', '/admin/faq/pergunta/1', '/admin/faq/exemplos',
+                    '/admin/manutencao']
 
 
 def test_todas_as_rotas_admin_exigem_login(app, client):
@@ -33,7 +34,8 @@ def test_nenhuma_rota_nova_sem_protecao(app):
                   '/admin/galeria/<int:id>', '/admin/conteudo', '/admin/estudio', '/admin/senha',
                   '/admin/orcamentos/<int:id>/responder', '/admin/email', '/admin/email/teste',
                   '/admin/faq', '/admin/faq/secao', '/admin/faq/secao/<int:id>',
-                  '/admin/faq/pergunta', '/admin/faq/pergunta/<int:id>', '/admin/faq/exemplos'}
+                  '/admin/faq/pergunta', '/admin/faq/pergunta/<int:id>', '/admin/faq/exemplos',
+                  '/admin/manutencao', '/admin/manutencao/previa'}
     assert rotas == conhecidas
 
 

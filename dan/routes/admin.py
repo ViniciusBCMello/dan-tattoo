@@ -9,10 +9,12 @@ from sqlalchemy import func
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from ..extensions import db
-from ..models import Admin, FaqPergunta, FaqSecao, Orcamento, Resposta, Tattoo, inicio_do_dia_utc
+from ..models import (Admin, FaqPergunta, FaqSecao, Orcamento, Resposta, Tattoo, agora_utc,
+                      inicio_do_dia_utc)
 from ..security import checar_csrf, destino_seguro, ip_cliente, limitador
 from ..services import armazenamento, conteudo, imagens
 from ..services import email as correio
+from ..services import manutencao
 from ..services import orcamentos as orc
 
 bp = Blueprint('admin', __name__, url_prefix='/admin')
@@ -40,6 +42,7 @@ def _injetar():
     extras = {'STATUS_NOMES': STATUS_NOMES}
     if current_user.is_authenticated:
         extras['qtd_novos'] = Orcamento.query.filter_by(status='novo').count()
+        extras['em_manutencao'] = manutencao.estado().ativa
     return extras
 
 
@@ -388,7 +391,9 @@ def estudio():
                            campos_email=conteudo.CAMPOS_EMAIL,
                            valores=conteudo.obter_tudo(),
                            whatsapp_env=current_app.config['STUDIO_WHATSAPP'],
-                           smtp_falta=correio.faltando_smtp())
+                           smtp_falta=correio.faltando_smtp(),
+                           campos_manut=conteudo.CAMPOS_MANUTENCAO,
+                           manut=manutencao.estado(), manut_desde=manutencao.ligada_desde())
 
 
 @bp.route('/email', methods=['POST'])
@@ -419,6 +424,56 @@ def email_teste():
         except correio.ErroEmail as e:
             flash(f'o teste falhou: {e}')
     return redirect(url_for('admin.estudio') + '#email')
+
+
+# ── manutenção ("nova coleção") ──────────────────────────────
+@bp.route('/manutencao', methods=['POST'])
+@login_required
+def manutencao_config():
+    volta = url_for('admin.estudio') + '#manutencao'
+    if request.form.get('acao') == 'desligar':          # atalho da faixa no site
+        manutencao.desligar()
+        flash('manutenção desligada — o site voltou ao normal para todos')
+        return redirect(destino_seguro(request.form.get('next')) or volta)
+
+    f = request.form
+    ativa, auto = bool(f.get('manutencao_ativa')), bool(f.get('manutencao_auto'))
+    ate_txt = (f.get('manutencao_ate') or '').strip()[:16]
+    ate = manutencao.ler_data_local(ate_txt, current_app.config['FUSO'])
+    if ate_txt and ate is None:
+        flash('data de volta inválida')
+        return redirect(volta)
+    if ativa and auto and ate and ate <= agora_utc():
+        flash('a data de volta já passou: escolha uma data futura ou desmarque '
+              '"desligar manutenção ao finalizar a contagem"')
+        return redirect(volta)
+
+    valores = {'manutencao_ate': ate_txt if ate else '', 'manutencao_auto': '1' if auto else ''}
+    for chave in ('manutencao_titulo', 'manutencao_texto', 'manutencao_titulo_en', 'manutencao_texto_en'):
+        texto = (f.get(chave) or '').strip()[:500]
+        # em português o campo não fica vazio (volta ao texto padrão); em inglês vazio = usa o português
+        valores[chave] = texto or ('' if chave.endswith('_en') else conteudo.PADROES[chave])
+    conteudo.salvar(valores)
+    db.session.commit()
+    era = bool(conteudo.obter('manutencao_ativa'))
+    if ativa:
+        manutencao.ligar()
+    else:
+        manutencao.desligar()
+    if ativa and not era:
+        flash('manutenção ligada: os visitantes já veem a tela "nova coleção". você continua vendo o site normal.')
+    elif era and not ativa:
+        flash('manutenção desligada — o site voltou ao normal para todos')
+    else:
+        flash('alterações salvas')
+    return redirect(volta)
+
+
+@bp.route('/manutencao/previa')
+@login_required
+def manutencao_previa():
+    from .manutencao import pagina
+    return pagina(manutencao.configurado(), previa=True)
 
 
 # ── FAQ ──────────────────────────────────────────────────────

@@ -143,6 +143,19 @@ EN = {
     'perguntas frequentes': 'frequently asked questions',
     'não encontrou sua dúvida?': "didn't find your question?",
     'conte sua ideia no formulário de orçamento e a gente responde.': 'tell us your idea in the quote form and we will get back to you.',
+
+    # manutenção ("nova coleção")
+    'em breve': 'coming soon',
+    'dias': 'days',
+    'horas': 'hours',
+    'min': 'min',
+    'seg': 'sec',
+    'é questão de instantes': 'any moment now',
+    'Os últimos detalhes estão sendo finalizados.': 'The final details are being wrapped up.',
+    'no instagram': 'on instagram',
+    'janeiro': 'January', 'fevereiro': 'February', 'março': 'March', 'abril': 'April',
+    'maio': 'May', 'junho': 'June', 'julho': 'July', 'agosto': 'August',
+    'setembro': 'September', 'outubro': 'October', 'novembro': 'November', 'dezembro': 'December',
 }
 
 TRADUCOES = {'en': EN}

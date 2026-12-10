@@ -13,6 +13,9 @@
 
   <header class="adm-header">
     <a href="{{ url_for('admin.dashboard') }}" class="adm-logo">dan<span>.</span><small>admin</small></a>
+    {% if em_manutencao %}
+    <a href="{{ url_for('admin.estudio') }}#manutencao" class="adm-manut" title="o site está em manutenção para os visitantes">em manutenção</a>
+    {% endif %}
     {% if current_user.is_authenticated %}
     <div class="adm-topo-acoes">
       <a class="adm-link-mini" href="{{ url_for('publico.index') }}" target="_blank" rel="noopener">ver site ↗</a>
