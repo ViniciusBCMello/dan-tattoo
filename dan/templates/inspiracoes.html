@@ -9,26 +9,10 @@
 </div>
 
 <!-- ── layout: gil + painel ── -->
-<div style="
-  display: flex;
-  gap: 0;
-  min-height: calc(100dvh - var(--header-h) - var(--nav-h) - 100px);
-">
+<div class="insp-layout">
 
   <!-- coluna gil -->
-  <div style="
-    width: 280px;
-    flex-shrink: 0;
-    border-right: 0.5px solid var(--mist);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 1.5rem 0.75rem 1rem;
-    position: sticky;
-    top: var(--header-h);
-    max-height: calc(100dvh - var(--header-h) - var(--nav-h));
-    overflow-y: auto;
-  ">
+  <div class="insp-gil">
     <p style="
       font-size: 0.55rem;
       letter-spacing: 0.18em;
@@ -39,52 +23,14 @@
     ">{{ _('toque numa região') }}</p>
 
     <!-- wrapper agora se ajusta exatamente ao tamanho da imagem -->
-    <div id="gil-wrapper" style="position: relative; width: 100%; line-height: 0;">
+    <div id="gil-wrapper">
 
       <img id="gil-img" src="{{ url_for('static', filename='img/gil-frente.png') }}"
            data-frente="{{ url_for('static', filename='img/gil-frente.png') }}"
            data-costas="{{ url_for('static', filename='img/gil-costas.png') }}"
            style="display: block; width: 100%; height: auto;">
 
-      <!-- ZONAS — FRENTE -->
-      <div class="zona zona-frente" data-zone="cabeca"    style="position: absolute; top: 4%;  left: 22%; width: 56%; height: 21%;"></div>
-      <div class="zona zona-frente" data-zone="pescoco"   style="position: absolute; top: 24%; left: 36%; width: 28%; height: 7%;"></div>
-      <div class="zona zona-frente" data-zone="peito"     style="position: absolute; top: 30%; left: 26%; width: 48%; height: 15%;"></div>
-      <div class="zona zona-frente" data-zone="abdomen"   style="position: absolute; top: 44%; left: 30%; width: 40%; height: 14%;"></div>
-
-      <div class="zona zona-frente" data-zone="braco"     style="position: absolute; top: 31%; left: 6%;  width: 19%; height: 21%;"></div>
-      <div class="zona zona-frente" data-zone="braco"     style="position: absolute; top: 31%; right: 6%; width: 19%; height: 21%;"></div>
-
-      <div class="zona zona-frente" data-zone="antebraco" style="position: absolute; top: 51%; left: 4%;  width: 19%; height: 22%;"></div>
-      <div class="zona zona-frente" data-zone="antebraco" style="position: absolute; top: 51%; right: 4%; width: 19%; height: 22%;"></div>
-
-      <div class="zona zona-frente" data-zone="coxa"      style="position: absolute; top: 58%; left: 28%; width: 21%; height: 15%;"></div>
-      <div class="zona zona-frente" data-zone="coxa"      style="position: absolute; top: 58%; right: 28%; width: 21%; height: 15%;"></div>
-
-      <div class="zona zona-frente" data-zone="perna"     style="position: absolute; top: 73%; left: 28%; width: 21%; height: 18%;"></div>
-      <div class="zona zona-frente" data-zone="perna"     style="position: absolute; top: 73%; right: 28%; width: 21%; height: 18%;"></div>
-
-
-      <!-- ZONAS — COSTAS -->
-      <div class="zona zona-costas" data-zone="cabeca"    style="position: absolute; top: 2%;  left: 18%; width: 64%; height: 20%; display: none;"></div>
-      <div class="zona zona-costas" data-zone="pescoco"   style="position: absolute; top: 21%; left: 36%; width: 28%; height: 7%;  display: none;"></div>
-      <div class="zona zona-costas" data-zone="costas"    style="position: absolute; top: 28%; left: 26%; width: 48%; height: 18%; display: none;"></div>
-
-      <div class="zona zona-costas" data-zone="braco"     style="position: absolute; top: 31%; left: 6%;  width: 19%; height: 21%; display: none;"></div>
-      <div class="zona zona-costas" data-zone="braco"     style="position: absolute; top: 31%; right: 6%; width: 19%; height: 21%; display: none;"></div>
-
-      <div class="zona zona-costas" data-zone="antebraco" style="position: absolute; top: 51%; left: 4%;  width: 19%; height: 22%; display: none;"></div>
-      <div class="zona zona-costas" data-zone="antebraco" style="position: absolute; top: 51%; right: 4%; width: 19%; height: 22%; display: none;"></div>
-
-      <div class="zona zona-costas" data-zone="coxa"      style="position: absolute; top: 58%; left: 28%; width: 21%; height: 15%; display: none;"></div>
-      <div class="zona zona-costas" data-zone="coxa"      style="position: absolute; top: 58%; right: 28%; width: 21%; height: 15%; display: none;"></div>
-
-      <div class="zona zona-costas" data-zone="perna"     style="position: absolute; top: 73%; left: 28%; width: 21%; height: 18%; display: none;"></div>
-      <div class="zona zona-costas" data-zone="perna"     style="position: absolute; top: 73%; right: 28%; width: 21%; height: 18%; display: none;"></div>
-
-      <!-- lombar / quadril / rabo — mapeado para "abdomen" no painel -->
-      <div class="zona zona-costas" data-zone="abdomen"   style="position: absolute; top: 46%; left: 33%; width: 38%; height: 17%; display: none;"></div>
-
+      {% include '_gil_zonas.html' %}
     </div>
 
     <button id="toggle-view" data-txt-frente="{{ _('ver frente') }}" data-txt-costas="{{ _('ver costas') }}" style="
@@ -130,7 +76,7 @@
   </div>
 
   <!-- coluna painel -->
-  <div style="flex: 1; padding: 1.5rem 1.25rem; min-width: 0;">
+  <div class="insp-painel" id="insp-painel">
 
     <div id="panel-default">
       <p style="font-size: 0.78rem; color: var(--light); line-height: 1.9;">
@@ -199,6 +145,41 @@
 
 {% block scripts %}
 <style>
+  .insp-layout {
+    display: flex;
+    min-height: calc(100dvh - var(--header-h) - var(--nav-h) - 100px);
+  }
+  .insp-gil {
+    width: 280px;
+    flex-shrink: 0;
+    border-right: 0.5px solid var(--mist);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 1.5rem 0.75rem 1rem;
+    position: sticky;
+    top: var(--header-h);
+    max-height: calc(100dvh - var(--header-h) - var(--nav-h));
+    overflow-y: auto;
+  }
+  #gil-wrapper { position: relative; width: 100%; line-height: 0; }
+  .insp-painel { flex: 1; padding: 1.5rem 1.25rem; min-width: 0; }
+
+  /* celular: o Gio em cima e as sugestões embaixo, com a largura toda */
+  @media (max-width: 640px) {
+    .insp-layout { flex-direction: column; min-height: 0; }
+    .insp-gil {
+      width: 100%;
+      position: static;
+      max-height: none;
+      overflow: visible;
+      border-right: none;
+      border-bottom: 0.5px solid var(--mist);
+      padding: 1.25rem 1rem 1rem;
+    }
+    #gil-wrapper { width: min(100%, 230px); }
+    .insp-painel { padding: 1.25rem 1.25rem 2rem; scroll-margin-top: var(--header-h); }
+  }
   .zona.debug {
     background: rgba(179, 159, 134, 0.28);
     border: 1px dashed var(--earth2);

@@ -33,6 +33,13 @@
         document.querySelectorAll('[id^="panel-"]').forEach(p => {
           p.style.display = p.id === `panel-${zid}` ? 'block' : 'none';
         });
+
+        // no celular as sugestões ficam abaixo do Gio: rola até elas se estiverem fora da tela
+        const painel = document.getElementById('insp-painel');
+        if (painel && window.matchMedia('(max-width: 640px)').matches) {
+          const topo = painel.getBoundingClientRect().top;
+          if (topo > window.innerHeight * 0.6) painel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
       });
     });
   }
